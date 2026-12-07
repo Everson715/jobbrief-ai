@@ -6,6 +6,8 @@
 - **Stack Principal:** Python (FastAPI + Worker Assíncrono + Playwright Opt-in + SQLAlchemy) · Next.js (React + TypeScript) · LLM + Embeddings
 - **Status:** Pronto para Fase 1.0 (Spikes de Risco)
 
+> **Nota de Errata / Decisões de Implementação:** Esta baseline v1.3 está congelada. Refinamentos operacionais e decisões fechadas após o congelamento (validação `Host`/`Origin` + `Content-Type`, cancelamento/listagem de `import_tasks`, retenção/`stream_closed` em `task_events`, regras do `CitationVerifier`, `app_settings`, linha inicial em `job_status_history` e ADR-01 Gemini) estão documentados com autoridade em [`docs/decisions.md`](./decisions.md) e devem ser lidos em conjunto com este SDD.
+
 ---
 
 ## 1. Visão Geral e Objetivos
