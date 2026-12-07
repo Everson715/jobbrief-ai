@@ -1,0 +1,43 @@
+# Sprint 1 — Spikes de Risco & Walking Skeleton
+
+- **Status:** Planejada (Próxima)
+- **Fases Cobertas:** Fase 1.0 (Spikes de Risco) + Fase 1.1 (Walking Skeleton & Mini-Eval)
+- **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
+
+---
+
+## Objetivo
+Eliminar os 3 maiores riscos técnicos antes de construir infraestrutura de API/UI e colocar de pé um **Walking Skeleton CLI** validado por um mini-eval com vagas reais e ataques de prompt injection.
+
+## Escopo e Ordem Recomendada de Execução
+
+| Ordem | Issue | Título | Prioridade | Dependências |
+| :---: | :---: | :--- | :---: | :--- |
+| 1 | [#2](https://github.com/Everson715/jobbrief-ai/issues/2) | Spike: `NumericNormalizer` e `CitationVerifier` com entailment em fatos críticos | `P0` | — |
+| 2 | [#3](https://github.com/Everson715/jobbrief-ai/issues/3) | Spike: Claim atômico concorrente no SQLite WAL com `aiosqlite` + `BEGIN IMMEDIATE` | `P0` | — |
+| 3 | [#1](https://github.com/Everson715/jobbrief-ai/issues/1) | Spike: `SafeHttpClient` com IP pinning (`httpcore`/`httpx`) e teste de DNS rebinding | `P0` | — |
+| 4 | [#4](https://github.com/Everson715/jobbrief-ai/issues/4) | Setup inicial do backend Python e `LLMClient` (Gemini padrão + redação de segredos + telemetria) | `P0` | — |
+| 5 | [#20](https://github.com/Everson715/jobbrief-ai/issues/20) | `Sanitizer` HTML e detector heurístico de Prompt Injection (`sanitizer.py`) | `P0` | — |
+| 6 | [#5](https://github.com/Everson715/jobbrief-ai/issues/5) | Walking Skeleton CLI: `import-text` → `JobMatcher` → `BriefingEngine` | `P0` | `#2`, `#4`, `#20` |
+| 7 | [#6](https://github.com/Everson715/jobbrief-ai/issues/6) | Mini-Eval inicial (10 vagas reais + 4 ataques de Prompt Injection) | `P1` | `#2`, `#5`, `#20` |
+
+## Critérios de Pronto (Definition of Done)
+- Todos os 3 spikes (`#2`, `#3`, `#1`) com testes automatizados passando em `pytest` (incluindo DNS rebinding local, `$20M` vs `R$20M`, `Series B` vs `Series C`, transação segurada testando `busy_timeout`).
+- `scripts/walking_skeleton.py` executando ponta a ponta com Gemini e reportando tokens/custo (incluindo entailment).
+- Baseline do Mini-Eval registrada em arquivo com 100% dos ataques sintéticos neutralizados e casos limítrofes de `remote_policy` validados.
+
+---
+
+## O que foi feito
+> *A preencher conforme as issues desta sprint forem executadas.*
+
+- [ ] `#2` — `NumericNormalizer` + `CitationVerifier`
+- [ ] `#3` — Spike `aiosqlite` claim concorrente + `busy_timeout`
+- [ ] `#1` — Spike `SafeHttpClient` IP pinning + DNS rebinding
+- [ ] `#4` — Setup `backend/` + `LLMClient` Gemini + redação de segredos + telemetria
+- [ ] `#20` — `sanitizer.py` + detector heurístico
+- [ ] `#5` — `walking_skeleton.py` (`JobMatcher` + `BriefingEngine`)
+- [ ] `#6` — Mini-Eval (10 vagas + 4 ataques)
+
+### Decisões / Notas da Sprint
+- *(registrar aqui aprendizados dos spikes e eventuais atualizações em `docs/decisions.md`)*

@@ -1,0 +1,40 @@
+# Sprint 2 — Core Backend, Worker P0/P1 & Importação Assíncrona
+
+- **Status:** Planejada
+- **Fases Cobertas:** Fase 1.2 (API, Worker Priorizado & Import URL)
+- **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
+
+---
+
+## Objetivo
+Transformar o Walking Skeleton da Sprint 1 em uma arquitetura backend resiliente com banco SQLite WAL versionado por Alembic, FastAPI protegido localmente (`127.0.0.1`), Worker isolado com filas P0/P1, streaming SSE via `task_events` e extração em cascata por URL.
+
+## Escopo e Ordem Recomendada de Execução
+
+| Ordem | Issue | Título | Prioridade | Dependências |
+| :---: | :---: | :--- | :---: | :--- |
+| 1 | [#7](https://github.com/Everson715/jobbrief-ai/issues/7) | Schema SQLite WAL, Migrations Alembic e Modelos ORM completos | `P0` | Sprint 1 |
+| 2 | [#21](https://github.com/Everson715/jobbrief-ai/issues/21) | `CompanyResolver` (`canonical_domain`) e merge determinístico de empresas | `P0` | `#7` |
+| 3 | [#8](https://github.com/Everson715/jobbrief-ai/issues/8) | API FastAPI (`127.0.0.1`) com segurança local (`Host`/`Origin`, `Content-Type`), `PIIRedactor` e endpoints core | `P0` | `#4`, `#7` |
+| 4 | [#9](https://github.com/Everson715/jobbrief-ai/issues/9) | Worker isolado (filas P0/P1), Semáforos e SSE via `task_events` | `P0` | `#3`, `#7` |
+| 5 | [#10](https://github.com/Everson715/jobbrief-ai/issues/10) | Extração em cascata (`/jobs/import-url`) e fallback (`/jobs/import-text`) | `P1` | `#1`, `#7`, `#9`, `#21` |
+
+## Critérios de Pronto (Definition of Done)
+- `alembic upgrade head` limpo, com linha inicial automática em `job_status_history`, índice `idx_company_briefings_active` e tabela `app_settings`.
+- API rejeitando `Host`/`Origin` inválidos e `Content-Type` ausente; `PIIRedactor`, `GET /tasks?status=...`, `POST /tasks/{id}/cancel` e `/export` cobertos por testes.
+- Worker executando imports P0 com SSE fechando no evento terminal `stream_closed` e rotina de retenção de 7 dias em `task_events`.
+- `/jobs/import-url` resolvendo ATS, JSON-LD, HTML genérico e falhando graciosamente com `login_wall_or_blocked` para redirecionar ao `import-text`.
+
+---
+
+## O que foi feito
+> *A preencher conforme as issues desta sprint forem executadas.*
+
+- [ ] `#7` — Schema SQLite WAL + Alembic + modelos ORM
+- [ ] `#21` — `CompanyResolver` + merge determinístico
+- [ ] `#8` — FastAPI local + `Host`/`Origin` + `PIIRedactor` + `/export` + `/tasks`
+- [ ] `#9` — `worker.py` (P0/P1, semáforos, cancelamento, SSE `stream_closed`, retenção 7d)
+- [ ] `#10` — `job_extractor.py` (cascata URL + fallback `import-text`)
+
+### Decisões / Notas da Sprint
+- *(registrar aqui commits, ajustes de contrato de API e aprendizados)*
