@@ -43,7 +43,7 @@
 | `api` | FastAPI (`0.0.0.0:8000` apenas na rede interna do Compose); expõe `/health` e `/metrics` | Interna (sem porta publicada no host; `/metrics` bloqueado no Nginx) |
 | `worker` | Processo Python consumindo `import_tasks` (P0), `search_runs` (P1) e gravando `task_events`; servidor HTTP interno só para `/metrics` (`:9100`) | Interna (`:9100` apenas na rede do Compose) |
 | `proxy` | Nginx (roteia `web` + `api`, com SSE sem buffering em `/api/v1/**/events`) | `127.0.0.1:8080` do host, acessível só por túnel SSM |
-| `litestream` | Sidecar de replicação contínua do SQLite; expõe métricas Prometheus em `:9091/metrics` | Interna (`:9091` apenas para Prometheus); saída HTTPS para o S3 |
+| `litestream` | Serviço **`systemd` direto no host EC2** (lê `/var/lib/jobbrief` e usa IMDSv2 nativamente, preservando `hop_limit = 1` para 100% dos containers); expõe métricas em `:9091/metrics` | Interna do host (`host-gateway:9091` para o Prometheus); saída HTTPS para o S3 |
 | `prometheus`, `node_exporter` | Perfil `observability` | Internas (rede do Compose) |
 | `grafana` | Perfil `observability` | `127.0.0.1:3000` do host, acessível por túnel SSM direto (fora do Nginx) |
 
@@ -52,8 +52,8 @@ Máquina local ──(SSM port-forward :8080)──► EC2 127.0.0.1:8080 ──
 Máquina local ──(SSM port-forward :3000)──► EC2 127.0.0.1:3000 ──► Grafana (profile observability)
 
                                             api + worker ──► SQLite WAL (EBS /var/lib/jobbrief, UID/GID compartilhado)
-                                                            └─► Litestream (:9091/metrics) ──► S3 (backups)
-                                            Prometheus ──► scrape: api:8000, worker:9100, litestream:9091, node_exporter:9100
+                                                            └─► Litestream (systemd no host, IMDSv2 nativo, :9091/metrics) ──► S3 (backups)
+                                            Prometheus ──► scrape: api:8000, worker:9100, host.docker.internal:9091 (litestream), node_exporter:9100
 
 EC2 ──(HTTPS, somente saída)──► Gemini API · GHCR · SSM · S3 · serviço de heartbeat externo
 ```
@@ -75,7 +75,7 @@ Valores iniciais, a calibrar com dados reais após a primeira semana de operaç�
 
 | Categoria | Requisito / Meta | Como é verificado |
 | :--- | :--- | :--- |
-| Reprodutibilidade | `docker compose up` sobe `web`, `api`, `worker`, `proxy` e `litestream` em 1 comando; `--profile observability` adiciona Prometheus/Grafana/`node_exporter` | Job de CI em runner limpo |
+| Reprodutibilidade | `docker compose up` sobe `web`, `api`, `worker` e `proxy` em 1 comando; `--profile observability` adiciona Prometheus/Grafana/`node_exporter` (na EC2, o Litestream roda via `systemd` no host) | Job de CI em runner limpo |
 | Disponibilidade (SLO-1) | 99,5% das verificações de `/health` com sucesso em 30 dias (orçamento de erro ≈ 3,6 h/mês) | Health check interno (Prometheus) + heartbeat externo para falha da VM |
 | Latência (SLO-2) | p95 < 250 ms nas **rotas de leitura**, sob carga nominal (ex.: 5 VUs por 5 min). Rotas que chamam LLM ou fazem coleta ficam fora | Histograma HTTP no Prometheus + teste **k6 executado localmente contra o Compose ou direto na EC2 (`http://127.0.0.1:8080`), nunca atravessando o túnel SSM** |
 | Fila/worker (SLO-3) | 95% das `import_tasks` concluídas em até **N min** (N calibrado na Sprint 1/2) | Histograma de duração + gauge da idade da tarefa pendente mais antiga |
@@ -106,7 +106,7 @@ jobbrief-ai/
 │   ├── litestream.yml          # replicação SQLite -> S3 + addr :9091 para métricas
 │   └── deploy.sh               # pull, alembic upgrade head, up -d, health check, rollback automático
 ├── observability/
-│   ├── prometheus.yml          # scrape: api:8000, worker:9100, litestream:9091, node_exporter:9100
+│   ├── prometheus.yml          # scrape: api:8000, worker:9100, host.docker.internal:9091 (litestream), node_exporter:9100
 │   ├── alerts.yml
 │   └── grafana/dashboards/     # JSON versionado
 ├── docs/
@@ -126,7 +126,7 @@ jobbrief-ai/
 2. `docker build` de `web`, `api` e `worker` (a partir de `O0`).
 3. Trivy na imagem (falha se houver `CRITICAL`) e Trivy `config` nos Dockerfiles e no Terraform.
 4. `gitleaks` para varredura de segredos.
-5. `terraform fmt -check`, `validate` e `plan`, com credencial OIDC **somente leitura**.
+5. `terraform fmt -check`, `validate` e **`terraform plan -lock=false`**, com credencial OIDC **estritamente somente leitura** (o `-lock=false` evita exigir escrita de `.tflock` na Role 1 de PR; alternativa: liberar `s3:PutObject`/`DeleteObject` apenas em `*.tflock`).
 
 ### Push na `main` (`cd.yml`)
 - **Controle de concorrência obrigatório** para evitar `terraform apply` ou `deploy.sh` simultâneos em pushes seguidos:
@@ -152,7 +152,7 @@ jobbrief-ai/
 
 - **Rede:** VPC com sub-rede pública; Security Group **sem regras de entrada**; saída liberada (necessária para Gemini, GHCR, SSM, S3 e heartbeat externo; restrição de saída fica para a v2).
 - **Computação:** 1 EC2 com *instance profile* para SSM e S3; volume EBS separado e criptografado para dados (`/var/lib/jobbrief`).
-  - **Hardening de metadados obrigatório:** `metadata_options { http_endpoint = "enabled"; http_tokens = "required"; http_put_response_hop_limit = 1 }` — bloqueia acesso ao IMDS a partir dos containers Docker mesmo em cenário hipotético de falha no `SafeHttpClient`.
+  - **Hardening de metadados obrigatório:** `metadata_options { http_endpoint = "enabled"; http_tokens = "required"; http_put_response_hop_limit = 1 }` — bloqueia acesso ao IMDS a partir de **todos** os containers Docker (mesmo em falha hipotética do `SafeHttpClient`). Como o **Litestream roda via `systemd` no host EC2**, ele acessa o IMDSv2 nativamente sem exigir relaxar o `hop_limit`.
 - **Armazenamento:** bucket de backups (versionado, criptografado SSE-S3/KMS, *block public access*, com *lifecycle*) e bucket de state.
 - **Identidade:** role OIDC para o GitHub Actions com permissões segregadas (`plan` somente leitura; `apply` restrito à `main`).
 - **Segredos:** parâmetros no SSM Parameter Store (`SecureString`). O Terraform cria apenas o **parâmetro vazio** (`lifecycle { ignore_changes = [value] }`) e o valor é gravado fora do Terraform para nunca entrar no state.
@@ -178,7 +178,7 @@ jobbrief-ai/
 **Coleta (`observability/prometheus.yml`):** scrape a cada 15 s em quatro alvos internos:
 - `api:8000/metrics` (latência HTTP, erros 5xx, métricas de produto e fila derivadas do SQLite);
 - `worker:9100/metrics` (duração de `import_tasks`/`search_runs`, falhas, idade da tarefa pendente mais antiga, semáforos);
-- `litestream:9091/metrics` (saúde do sidecar, `litestream_sync_count`, erros de sync e posição WAL replicada);
+- `host.docker.internal:9091/metrics` via `host-gateway` (saúde do serviço `systemd` Litestream no host, `litestream_sync_count`, erros de sync e posição WAL replicada);
 - `node_exporter:9100/metrics` (CPU, RAM, disco EBS `/var/lib/jobbrief`).
 
 **Alertas (limiares iniciais, a calibrar)**
@@ -230,11 +230,11 @@ jobbrief-ai/
 - [ ] `ruff`, `pytest` e `gitleaks` verdes em todo PR
 
 **O0 — Containerização (gate: após Sprint 3 / Fase 1.3)**
-- [ ] `docker compose up` local sobe `web`, `api`, `worker`, `proxy` e `litestream` ponta a ponta
+- [ ] `docker compose up` local sobe `web`, `api`, `worker` e `proxy` ponta a ponta
 - [ ] Imagens multi-stage, usuário não-root com UID/GID compartilhado no volume SQLite, health checks e SSE sem buffering no Nginx
 
 **O1 — CI Completo (Build & Security Scans)**
-- [ ] `docker build` + Trivy (imagem e config) + `terraform fmt/validate/plan` (OIDC read-only) verdes no PR
+- [ ] `docker build` + Trivy (imagem e config) + `terraform fmt/validate` e `terraform plan -lock=false` (OIDC estritamente read-only) verdes no PR
 - [ ] Push de imagens com tag SHA imutável no GHCR
 
 **O2 — IaC e Deploy**
@@ -244,7 +244,7 @@ jobbrief-ai/
 - [ ] Acesso à app (`127.0.0.1:8080`) e Grafana (`127.0.0.1:3000`) por port-forward SSM
 
 **O3 — Observabilidade e SLOs**
-- [ ] Prometheus raspando `api:8000`, `worker:9100`, `litestream:9091` e `node_exporter:9100`; dashboards e alertas versionados
+- [ ] Prometheus raspando `api:8000`, `worker:9100`, `host.docker.internal:9091` (Litestream `systemd`) e `node_exporter:9100`; dashboards e alertas versionados
 - [ ] Heartbeat externo validado (derrubar a VM e receber a notificação)
 - [ ] Teste k6 executado diretamente na EC2 (`127.0.0.1:8080`, sem túnel SSM) dentro do SLO-2 e postmortem simulado publicado
 
