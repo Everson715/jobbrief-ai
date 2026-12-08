@@ -85,3 +85,16 @@ Este documento complementa a baseline congelada do [SDD v1.3](./sdd.md). Ele reg
   - Incluir o custo do passe de entailment em fatos críticos no `cost_estimator.py` (tanto para `/runs/estimate` quanto na telemetria de cada `import_task`).
 - **Ollama Local (Modelo Mínimo Recomendado):**
   - Quando o usuário optar por operação 100% local via Ollama, recomendar modelos com bom suporte a JSON estruturado e janela ≥ 32k (ex.: `qwen2.5:14b` ou `llama3.1:8b` como mínimo aceitável), alertando na UI caso um modelo muito pequeno aumente a taxa de briefings `unreliable_low_evidence`.
+
+---
+
+### P6 — Camada de Operação e Infraestrutura (`docs/sdd-ops.md`)
+- **Status:** `Decidido — execução após Sprint 3 (exceto CI básico na Sprint 1)`
+- **ADR-OPS-01 — Camada de operação separada do produto e exceções para modo container/AWS**
+  - **Contexto:** o SDD v1.3 está congelado como baseline de produto. Para demonstrar entrega, operação e confiabilidade ponta a ponta (containerização, IaC, CI/CD, observabilidade e backup/restore), foi definida uma camada operacional em [`docs/sdd-ops.md`](./sdd-ops.md).
+  - **Decisão:**
+    1. Documentar a camada operacional em `docs/sdd-ops.md`, com código isolado em `infra/`, `deploy/` e `observability/`, sem alterar o `docs/sdd.md`.
+    2. Aplicar gates claros: apenas CI básico (`ruff`, `pytest`, `gitleaks`) entra na Sprint 1; containerização (`O0`) e provisionamento/observabilidade (`O2`–`O4`) iniciam somente após a Sprint 3 (quando `web`, `api` e `worker` rodam ponta a ponta).
+    3. **Exceção de bind e `Host`/`Origin` para modo container/Nginx:** manter `127.0.0.1:8000` como padrão fora de container, mas parametrizar `API_BIND_HOST`, `ALLOWED_HOSTS` e `ALLOWED_ORIGINS` via `.env` para permitir `api` em `0.0.0.0:8000` **exclusivamente na rede interna do Docker Compose** (sem porta publicada no host) atrás do Nginx (`127.0.0.1:8080`, acessado via túnel SSM port-forward).
+    4. **Transparência de privacidade (adendo ao RNF-04):** na instalação em nuvem, o modelo muda de *100% máquina local* para *self-hosted single-tenant na conta AWS pessoal do usuário* (EBS e S3 criptografados, zero exposição pública, IMDSv2 com `hop_limit = 1`).
+  - **Consequências:** o produto permanece totalmente funcional em modo local sem Docker/AWS; a camada de operação evolui de forma independente (inclusive rumo a K3s/GitOps na v2) e garante compatibilidade com o middleware de segurança da Fase 1.2.

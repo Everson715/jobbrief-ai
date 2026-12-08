@@ -5,6 +5,7 @@ Plataforma local-first de coleta inteligente de vagas, avaliação de aderência
 ## Documentação
 
 - [Software Design Document (SDD v1.3 — Baseline Congelada)](./docs/sdd.md)
+- [SDD-OPS — Camada de Operação e Confiabilidade (v0.2)](./docs/sdd-ops.md)
 - [Decision & Implementation Log (`docs/decisions.md`)](./docs/decisions.md)
 - [Sprints e Diário de Execução (`docs/sprints/`)](./docs/sprints/README.md)
 - [GitHub Project #9 — Roadmap & Kanban](https://github.com/users/Everson715/projects/9)
