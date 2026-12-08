@@ -1,6 +1,6 @@
 # Sprint 1 — Spikes de Risco & Walking Skeleton
 
-- **Status:** Planejada (Próxima)
+- **Status:** Em andamento
 - **Fases Cobertas:** Fase 1.0 (Spikes de Risco) + Fase 1.1 (Walking Skeleton & Mini-Eval)
 - **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
 
@@ -29,9 +29,8 @@ Eliminar os 3 maiores riscos técnicos antes de construir infraestrutura de API/
 ---
 
 ## O que foi feito
-> *A preencher conforme as issues desta sprint forem executadas.*
 
-- [ ] `#2` — `NumericNormalizer` + `CitationVerifier`
+- [x] `#2` — `NumericNormalizer` (`backend/app/services/numeric_normalizer.py`) + `CitationVerifier` (`backend/app/services/citation_verifier.py`) + 23 testes unitários (`backend/tests/test_citation_verifier.py`) e `ruff` verdes (branch `spike/2-citation-verifier`)
 - [ ] `#3` — Spike `aiosqlite` claim concorrente + `busy_timeout`
 - [ ] `#1` — Spike `SafeHttpClient` IP pinning + DNS rebinding
 - [ ] `#4` — Setup `backend/` + `LLMClient` Gemini + redação de segredos + telemetria

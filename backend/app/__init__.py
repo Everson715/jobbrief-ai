@@ -1,0 +1,1 @@
+"""JobBrief AI backend package."""
