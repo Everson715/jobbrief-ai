@@ -30,8 +30,8 @@ Eliminar os 3 maiores riscos técnicos antes de construir infraestrutura de API/
 
 ## O que foi feito
 
-- [x] `#2` — `NumericNormalizer` (`backend/app/services/numeric_normalizer.py`) + `CitationVerifier` (`backend/app/services/citation_verifier.py`) + 23 testes unitários (`backend/tests/test_citation_verifier.py`) e `ruff` verdes (branch `spike/2-citation-verifier`)
-- [ ] `#3` — Spike `aiosqlite` claim concorrente + `busy_timeout`
+- [x] `#2` — `NumericNormalizer` (`backend/app/services/numeric_normalizer.py`) + `CitationVerifier` (`backend/app/services/citation_verifier.py`) + 23 testes unitários (`backend/tests/test_citation_verifier.py`) e `ruff` verdes (PR `#25` mergeado)
+- [x] `#3` — Spike `aiosqlite` + SQLAlchemy 2.0 `BEGIN IMMEDIATE` (`backend/app/db/sqlite_queue.py`, `backend/scripts/spike_sqlite_claim.py`) + 6 testes de concorrência, `busy_timeout`, crash recovery/`dead`, cancelamento e `sqlite3.backup()` (`backend/tests/test_sqlite_claim.py`) (branch `spike/3-sqlite-claim`)
 - [ ] `#1` — Spike `SafeHttpClient` IP pinning + DNS rebinding
 - [ ] `#4` — Setup `backend/` + `LLMClient` Gemini + redação de segredos + telemetria
 - [ ] `#20` — `sanitizer.py` + detector heurístico
