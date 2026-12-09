@@ -32,7 +32,8 @@ Eliminar os 3 maiores riscos técnicos antes de construir infraestrutura de API/
 
 - [x] `#2` — `NumericNormalizer` (`backend/app/services/numeric_normalizer.py`) + `CitationVerifier` (`backend/app/services/citation_verifier.py`) + 23 testes unitários (`backend/tests/test_citation_verifier.py`) e `ruff` verdes (PR `#25` mergeado)
 - [x] `#3` — Spike `aiosqlite` + SQLAlchemy 2.0 `BEGIN IMMEDIATE` (`backend/app/db/sqlite_queue.py`, `backend/scripts/spike_sqlite_claim.py`) + 6 testes de concorrência, `busy_timeout`, crash recovery/`dead`, cancelamento e `sqlite3.backup()` (`backend/tests/test_sqlite_claim.py`) (PR `#26` mergeado)
-- [x] `#1` — Spike `SafeHttpClient` com IP pinning real via `httpcore` (`backend/app/security/safe_http.py`, `backend/scripts/spike_ip_pinning.py`) + 36 testes cobrindo SSRF (IPv4/IPv6/mapped/IMDS), DNS rebinding local, redirects, cap de 2 MB, `Content-Type` e `robots.txt` (`backend/tests/test_safe_http.py`) (branch `spike/1-ip-pinning`)
+- [x] `#1` — Spike `SafeHttpClient` com IP pinning real via `httpcore` (`backend/app/security/safe_http.py`, `backend/scripts/spike_ip_pinning.py`) + 36 testes cobrindo SSRF (IPv4/IPv6/mapped/IMDS), DNS rebinding local, redirects, cap de 2 MB, `Content-Type` e `robots.txt` (`backend/tests/test_safe_http.py`) (PR `#27` mergeado)
+- [x] `O1-lite` — CI GitHub Actions (`.github/workflows/ci.yml` + `.gitleaks.toml`: `ruff`, `pytest` em Python 3.12/3.13 e `gitleaks`) (branch `ci/o1-lite-github-actions`)
 - [ ] `#4` — Setup `backend/` + `LLMClient` Gemini + redação de segredos + telemetria
 - [ ] `#20` — `sanitizer.py` + detector heurístico
 - [ ] `#5` — `walking_skeleton.py` (`JobMatcher` + `BriefingEngine`)

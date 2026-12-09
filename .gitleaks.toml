@@ -1,0 +1,11 @@
+title = "JobBrief AI gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore local virtualenv and test fixtures"
+paths = [
+  '''^backend/\.venv/''',
+  '''^frontend/node_modules/''',
+]
