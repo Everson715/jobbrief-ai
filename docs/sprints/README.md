@@ -7,8 +7,8 @@ Este diretório organiza a execução do **JobBrief AI** em Sprints incrementais
 | Sprint | Tema | Fases Cobertas | Issues | Status | Documento |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | **Sprint 0** | Planejamento, SDD & Setup do Board | Discovery / Arquitetura | — | Concluída | [sprint-00-planejamento.md](./sprint-00-planejamento.md) |
-| **Sprint 1** | Spikes de Risco & Walking Skeleton | Fase 1.0 + Fase 1.1 | `#2`, `#3`, `#1`, `#4`, `#20`, `#5`, `#6` | Próxima | [sprint-01-spikes-e-skeleton.md](./sprint-01-spikes-e-skeleton.md) |
-| **Sprint 2** | Core Backend, Worker P0/P1 & Importação | Fase 1.2 | `#7`, `#21`, `#8`, `#9`, `#10` | Planejada | [sprint-02-backend-worker-import.md](./sprint-02-backend-worker-import.md) |
+| **Sprint 1** | Spikes de Risco & Walking Skeleton | Fase 1.0 + Fase 1.1 | `#2`, `#3`, `#1`, `#4`, `#20`, `#5`, `#6` | Concluída | [sprint-01-spikes-e-skeleton.md](./sprint-01-spikes-e-skeleton.md) |
+| **Sprint 2** | Core Backend, Worker P0/P1 & Importação | Fase 1.2 | `#7`, `#21`, `#8`, `#9`, `#10` | Próxima | [sprint-02-backend-worker-import.md](./sprint-02-backend-worker-import.md) |
 | **Sprint 3** | Dashboard Web Local (MVP v1) | Fase 1.3 | `#11`, `#12` | Planejada | [sprint-03-dashboard-mvp.md](./sprint-03-dashboard-mvp.md) |
 | **Sprint 4** | Coleta Tier 1, Catálogo & Integridade | Fase 2 | `#13`, `#22`, `#23`, `#24`, `#14` | Planejada | [sprint-04-coleta-tier1.md](./sprint-04-coleta-tier1.md) |
 | **Sprint 5** | Escala, Embeddings & Golden Set | Fase 3 | `#15`, `#16` | Planejada | [sprint-05-escala-e-eval.md](./sprint-05-escala-e-eval.md) |

@@ -17,8 +17,13 @@ Plataforma local-first de coleta inteligente de vagas, avaliação de aderência
 - **LLM Padrão (Fase 1.1+):** Gemini (Google AI API), mantendo abstração *provider-agnostic* para OpenAI, Anthropic e Ollama local
 - **Segurança:** IP pinning anti-SSRF (`httpcore`/`httpx`), defesa em profundidade contra prompt injection, validação `Host`/`Origin`, redação *best-effort* de PII
 
-## Próximo Passo — Fase 1.0 (Spikes de Risco)
+## Status Atual & Próximo Passo
 
-1. `spike_ip_pinning.py` — IP pinning com `httpx`/`httpcore` + teste local de DNS rebinding
-2. `numeric_normalizer.py` + `citation_verifier.py` — faixas, rodadas de funding, numerais por extenso e testes unitários
-3. `spike_sqlite_claim.py` — claim atômico concorrente com `aiosqlite` + `BEGIN IMMEDIATE`
+- **Sprint 0 (Planejamento & SDD v1.3 / SDD-OPS v0.2):** Concluída
+- **Sprint 1 (Fase 1.0 Spikes + Fase 1.1 Walking Skeleton & Mini-Eval):** Concluída (`142` testes automatizados em `pytest` + CI GitHub Actions + baseline `backend/evals/baseline_v1.md`)
+- **Próximo Passo — Sprint 2 (Fase 1.2 — Core Backend, Worker P0/P1 & Importação):**
+  1. `#7` — Schema SQLite WAL, Migrations Alembic e Modelos ORM completos
+  2. `#21` — `CompanyResolver` (`canonical_domain`) e merge determinístico de empresas
+  3. `#8` — API FastAPI (`127.0.0.1`) com segurança local (`Host`/`Origin`, `Content-Type`), `PIIRedactor` e endpoints core
+  4. `#9` — Worker isolado (filas P0/P1), Semáforos e SSE via `task_events`
+  5. `#10` — Extração em cascata (`/jobs/import-url`) e fallback (`/jobs/import-text`)
