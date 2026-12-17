@@ -30,12 +30,15 @@ DEFAULT_FX_RATES_TO_USD: dict[str, float] = {
 }
 
 
+_REPO_ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
+
+
 class Settings(BaseSettings):
     """Typed runtime configuration loaded from environment variables / local .env."""
 
     model_config = SettingsConfigDict(
         env_prefix="JOBBRIEF_",
-        env_file=".env",
+        env_file=(_REPO_ROOT_ENV, ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
