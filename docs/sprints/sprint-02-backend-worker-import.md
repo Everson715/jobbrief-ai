@@ -30,11 +30,11 @@ Transformar o Walking Skeleton da Sprint 1 em uma arquitetura backend resiliente
 ## O que foi feito
 > *A preencher conforme as issues desta sprint forem executadas.*
 
-- [ ] `#7` — Schema SQLite WAL + Alembic + modelos ORM
+- [x] `#7` — Schema SQLite WAL + Alembic + modelos ORM (`feat/7-schema-alembic`, 15 tabelas, trigger `trg_jobs_initial_status_history`, `app_settings`, `idx_company_briefings_active`, `transition_job_status` + testes em `test_db_schema.py`)
 - [ ] `#21` — `CompanyResolver` + merge determinístico
 - [ ] `#8` — FastAPI local + `Host`/`Origin` + `PIIRedactor` + `/export` + `/tasks`
 - [ ] `#9` — `worker.py` (P0/P1, semáforos, cancelamento, SSE `stream_closed`, retenção 7d)
 - [ ] `#10` — `job_extractor.py` (cascata URL + fallback `import-text`)
 
 ### Decisões / Notas da Sprint
-- *(registrar aqui commits, ajustes de contrato de API e aprendizados)*
+- **Issue `#7`:** `alembic>=1.13,<2.0` adicionado ao `backend/pyproject.toml`. Trigger SQLite `trg_jobs_initial_status_history` garante inserção automática da linha inicial (`from_status = NULL`, `to_status = NEW.user_status`) em `job_status_history`. `import_tasks` inclui `server_default` compatível com o spike `sqlite_queue.py`.
