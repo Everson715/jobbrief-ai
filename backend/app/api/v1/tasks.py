@@ -4,12 +4,19 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import func, select
+from fastapi import APIRouter, Header, HTTPException, Query, Request, status
+from fastapi.responses import StreamingResponse
+from sqlalchemy import func, select, text
 
 from app.api.deps import AppEngine, DbSession
 from app.api.v1.schemas import TaskListResponse, TaskResponse
+from app.api.v1.sse import build_task_events_stream, parse_last_event_id
 from app.db.sqlite_queue import request_cancel
+from app.db.task_events import (
+    STREAM_TYPE_IMPORT_TASK,
+    TERMINAL_EVENT_TYPE,
+    append_task_event,
+)
 from app.models import TASK_STATUSES, ImportTask
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -105,9 +112,55 @@ async def cancel_task(
             detail="Task cannot be cancelled in its current state",
         )
 
+    if new_status == "cancelled":
+        await append_task_event(
+            engine,
+            STREAM_TYPE_IMPORT_TASK,
+            task_id,
+            TERMINAL_EVENT_TYPE,
+            {"status": "cancelled"},
+        )
+
     # Refresh in a clean query after request_cancel committed on the engine.
     session.expire_all()
     task = (
         await session.execute(select(ImportTask).where(ImportTask.id == task_id))
     ).scalar_one()
     return _to_task_response(task)
+
+
+@router.get("/{task_id}/events")
+async def stream_task_events(
+    task_id: str,
+    request: Request,
+    session: DbSession,
+    engine: AppEngine,
+    last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
+) -> StreamingResponse:
+    cursor = parse_last_event_id(last_event_id)
+    exists = (
+        await session.execute(select(ImportTask.id).where(ImportTask.id == task_id))
+    ).scalar_one_or_none()
+    await session.rollback()
+    if exists is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+
+    async def _get_status() -> str | None:
+        async with engine.begin() as conn:
+            res = await conn.execute(
+                text("SELECT status FROM import_tasks WHERE id = :id"),
+                {"id": task_id},
+            )
+            row = res.first()
+            return str(row[0]) if row else None
+
+    poll_interval = float(getattr(request.app.state, "sse_poll_interval", 0.5))
+    return build_task_events_stream(
+        request,
+        engine,
+        stream_type=STREAM_TYPE_IMPORT_TASK,
+        stream_id=task_id,
+        last_event_id=cursor,
+        get_status_fn=_get_status,
+        poll_interval_seconds=poll_interval,
+    )
