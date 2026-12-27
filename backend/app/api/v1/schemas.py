@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.profile import (
     CandidateExclusions,
@@ -203,3 +204,29 @@ class TaskListResponse(BaseModel):
 
 class ExportRequest(BaseModel):
     format: ExportFormat = "json"
+
+
+# --- Job Imports ---
+
+
+class ImportUrlRequest(BaseModel):
+    url: str = Field(min_length=8, max_length=2048)
+    company_name: str | None = Field(default=None, max_length=255)
+    company_domain: str | None = Field(default=None, max_length=255)
+
+    @field_validator("url")
+    @classmethod
+    def _validate_http_url(cls, value: str) -> str:
+        cleaned = value.strip()
+        parsed = urlsplit(cleaned)
+        if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+            raise ValueError("URL must use http or https scheme with a valid hostname")
+        return cleaned
+
+
+class ImportTextRequest(BaseModel):
+    text: str = Field(min_length=10)
+    title: str | None = Field(default=None, max_length=500)
+    company_name: str | None = Field(default=None, max_length=255)
+    company_domain: str | None = Field(default=None, max_length=255)
+    source_url: str | None = Field(default=None, max_length=2048)

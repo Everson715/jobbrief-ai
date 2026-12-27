@@ -1,6 +1,6 @@
 # Sprint 2 — Core Backend, Worker P0/P1 & Importação Assíncrona
 
-- **Status:** Planejada
+- **Status:** Concluída
 - **Fases Cobertas:** Fase 1.2 (API, Worker Priorizado & Import URL)
 - **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
 
@@ -34,7 +34,7 @@ Transformar o Walking Skeleton da Sprint 1 em uma arquitetura backend resiliente
 - [x] `#21` — `CompanyResolver` + merge determinístico (`feat/21-company-resolver`, `extract_canonical_domain` com blocklist de ATS, `normalize_company_slug`, promoção/auto-merge, reconciliação de briefings + testes em `test_company_resolver.py`)
 - [x] `#8` — FastAPI local (`127.0.0.1`) + `LocalSecurityMiddleware` (ASGI puro: `Host`/`Origin`/`Content-Type`) + `PIIRedactor` + `/profile`, `/jobs`, `/companies`, `/tasks`, `/export` + testes em `test_pii_redactor.py` e `test_api_core.py`
 - [x] `#9` — `worker.py` (filas P0/P1 em slots independentes, semáforos LLM/coletor/domínio, heartbeat/lease recovery, cancelamento gracioso, retenção 7d em `task_events`) + SSE (`/tasks/{id}/events`, `/runs/{id}/events`, `Last-Event-ID`, `stream_closed`) + `POST /runs/{id}/cancel` + testes em `test_worker_sse.py`
-- [ ] `#10` — `job_extractor.py` (cascata URL + fallback `import-text`)
+- [x] `#10` — `job_extractor.py` (cascata ATS → JSON-LD → OpenGraph/HTML + LLM → `import-text`, falha graciosa `login_wall_or_blocked`) + `import_pipeline.py` (`CompanyResolver` + `CompanyBoard` + `JobSource`) + `POST /jobs/import-url` & `POST /jobs/import-text` + testes em `test_job_extractor.py`
 
 ### Decisões / Notas da Sprint
 - **Issue `#7`:** `alembic>=1.13,<2.0` adicionado ao `backend/pyproject.toml`. Trigger SQLite `trg_jobs_initial_status_history` garante inserção automática da linha inicial (`from_status = NULL`, `to_status = NEW.user_status`) em `job_status_history`. `import_tasks` inclui `server_default` compatível com o spike `sqlite_queue.py`.

@@ -144,9 +144,9 @@ SearchRunHandler = Callable[[ClaimedRun, WorkerContext], Awaitable[None]]
 
 
 async def _default_import_handler(task: ClaimedTask, ctx: WorkerContext) -> None:
-    await ctx.advance_stage("processing")
-    if await ctx.is_cancelled():
-        raise TaskCancelledError("Task cancelled")
+    from app.services.import_pipeline import process_import_task
+
+    await process_import_task(task, ctx)
 
 
 async def _default_run_handler(run: ClaimedRun, ctx: WorkerContext) -> None:
@@ -341,7 +341,7 @@ class JobBriefWorker:
         except Exception as exc:
             logger.exception("ImportTask %s failed", claimed.id)
             final_status = "failed"
-            error_code = type(exc).__name__
+            error_code = getattr(exc, "error_code", None) or type(exc).__name__
             error_message = str(exc)[:500]
         finally:
             stop_hb.set()

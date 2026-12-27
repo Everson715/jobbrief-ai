@@ -13,6 +13,8 @@ from app.api.deps import DbSession
 from app.api.v1.schemas import (
     CompanyBriefingResponse,
     CompanySummary,
+    ImportTextRequest,
+    ImportUrlRequest,
     JobDetailResponse,
     JobEvaluationSummary,
     JobListItem,
@@ -396,6 +398,65 @@ async def re_evaluate_job(
     task = ImportTask(
         input_type="re_evaluate",
         job_id=job.id,
+        status="queued",
+        current_stage="queued",
+    )
+    session.add(task)
+    await session.commit()
+    await session.refresh(task)
+    return _to_task_response(task)
+
+
+@router.post(
+    "/import-url",
+    response_model=TaskResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def import_job_by_url(
+    payload: ImportUrlRequest,
+    session: DbSession,
+) -> TaskResponse:
+    metadata: dict[str, str] = {}
+    if payload.company_name:
+        metadata["company_name"] = payload.company_name
+    if payload.company_domain:
+        metadata["company_domain"] = payload.company_domain
+
+    task = ImportTask(
+        input_type="url",
+        input_url=payload.url,
+        input_metadata_json=metadata,
+        status="queued",
+        current_stage="queued",
+    )
+    session.add(task)
+    await session.commit()
+    await session.refresh(task)
+    return _to_task_response(task)
+
+
+@router.post(
+    "/import-text",
+    response_model=TaskResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def import_job_by_text(
+    payload: ImportTextRequest,
+    session: DbSession,
+) -> TaskResponse:
+    metadata: dict[str, str] = {}
+    if payload.title:
+        metadata["title"] = payload.title
+    if payload.company_name:
+        metadata["company_name"] = payload.company_name
+    if payload.company_domain:
+        metadata["company_domain"] = payload.company_domain
+
+    task = ImportTask(
+        input_type="text",
+        input_url=payload.source_url,
+        input_text=payload.text,
+        input_metadata_json=metadata,
         status="queued",
         current_stage="queued",
     )

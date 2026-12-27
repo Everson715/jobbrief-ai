@@ -468,11 +468,15 @@ async def test_sse_endpoints_live_reconnect_terminal_and_security(tmp_path: Path
             assert frames[0]["data"] == {"status": "completed"}
 
             # Live worker stream for both task & run + Last-Event-ID reconnect
+            async def _stub_import_handler(_task, ctx) -> None:
+                await ctx.advance_stage("processing")
+
             worker = JobBriefWorker(
                 engine=engine,
                 settings=settings,
                 poll_interval_seconds=0.02,
                 heartbeat_interval_seconds=0.1,
+                import_handler=_stub_import_handler,
             )
             worker_task = asyncio.create_task(worker.run())
             try:
