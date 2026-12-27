@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS import_tasks (
     max_attempts INTEGER NOT NULL DEFAULT 3,
     worker_id TEXT,
     error_code TEXT,
+    error_message TEXT,
     heartbeat_at TEXT,
     created_at TEXT NOT NULL,
     finished_at TEXT
@@ -48,6 +49,17 @@ CREATE INDEX IF NOT EXISTS idx_import_tasks_queue
 
 @dataclass(frozen=True)
 class ClaimedTask:
+    id: str
+    status: str
+    current_stage: str
+    attempts: int
+    max_attempts: int
+    worker_id: str
+    heartbeat_at: str
+
+
+@dataclass(frozen=True)
+class ClaimedRun:
     id: str
     status: str
     current_stage: str
@@ -261,6 +273,7 @@ async def finish_task(
     *,
     status: str = "completed",
     error_code: str | None = None,
+    error_message: str | None = None,
     now: datetime | None = None,
 ) -> bool:
     """Mark a claimed task as completed, failed, or cancelled."""
@@ -273,6 +286,7 @@ async def finish_task(
                 SET status = :status,
                     current_stage = :status,
                     error_code = :error_code,
+                    error_message = COALESCE(:error_message, error_message),
                     finished_at = :now
                 WHERE id = :id AND worker_id = :worker_id AND status IN ('running', 'cancelling')
                 """
@@ -280,12 +294,224 @@ async def finish_task(
             {
                 "status": status,
                 "error_code": error_code,
+                "error_message": error_message,
                 "now": now_iso,
                 "id": task_id,
                 "worker_id": worker_id,
             },
         )
         return (res.rowcount or 0) > 0
+
+
+async def is_task_cancelling(engine: AsyncEngine, task_id: str) -> bool:
+    """Return True if an import_task has been marked cancelling or cancelled."""
+    async with engine.begin() as conn:
+        res = await conn.execute(
+            text("SELECT status FROM import_tasks WHERE id = :id"),
+            {"id": task_id},
+        )
+        row = res.first()
+        return bool(row and row[0] in ("cancelling", "cancelled"))
+
+
+async def claim_next_run(
+    engine: AsyncEngine,
+    worker_id: str,
+    *,
+    now: datetime | None = None,
+) -> ClaimedRun | None:
+    """Atomically claim the oldest eligible queued search_run using BEGIN IMMEDIATE."""
+    now_iso = _utc_iso(now)
+    async with engine.begin() as conn:
+        result = await conn.execute(
+            text(
+                """
+                UPDATE search_runs
+                SET status = 'running',
+                    worker_id = :worker_id,
+                    heartbeat_at = :now,
+                    attempts = attempts + 1
+                WHERE id = (
+                    SELECT id FROM search_runs
+                    WHERE status = 'queued' AND attempts < max_attempts
+                    ORDER BY started_at ASC, id ASC
+                    LIMIT 1
+                )
+                RETURNING id, status, current_stage, attempts, max_attempts, worker_id, heartbeat_at
+                """
+            ),
+            {"worker_id": worker_id, "now": now_iso},
+        )
+        row = result.mappings().first()
+        if row is None:
+            return None
+        return ClaimedRun(
+            id=row["id"],
+            status=row["status"],
+            current_stage=row["current_stage"],
+            attempts=row["attempts"],
+            max_attempts=row["max_attempts"],
+            worker_id=row["worker_id"],
+            heartbeat_at=row["heartbeat_at"],
+        )
+
+
+async def update_run_heartbeat(
+    engine: AsyncEngine,
+    run_id: str,
+    worker_id: str,
+    *,
+    current_stage: str | None = None,
+    now: datetime | None = None,
+) -> bool:
+    """Refresh search_run heartbeat (and optionally current_stage) if owned by worker_id."""
+    now_iso = _utc_iso(now)
+    async with engine.begin() as conn:
+        if current_stage is not None:
+            res = await conn.execute(
+                text(
+                    """
+                    UPDATE search_runs
+                    SET heartbeat_at = :now, current_stage = :stage
+                    WHERE id = :id
+                      AND worker_id = :worker_id
+                      AND status IN ('running', 'cancelling')
+                    """
+                ),
+                {"now": now_iso, "stage": current_stage, "id": run_id, "worker_id": worker_id},
+            )
+        else:
+            res = await conn.execute(
+                text(
+                    """
+                    UPDATE search_runs
+                    SET heartbeat_at = :now
+                    WHERE id = :id
+                      AND worker_id = :worker_id
+                      AND status IN ('running', 'cancelling')
+                    """
+                ),
+                {"now": now_iso, "id": run_id, "worker_id": worker_id},
+            )
+        return (res.rowcount or 0) > 0
+
+
+async def request_cancel_run(
+    engine: AsyncEngine,
+    run_id: str,
+    *,
+    now: datetime | None = None,
+) -> str | None:
+    """Cancel a queued search_run immediately or mark a running search_run as 'cancelling'."""
+    now_iso = _utc_iso(now)
+    async with engine.begin() as conn:
+        res = await conn.execute(
+            text(
+                """
+                UPDATE search_runs
+                SET status = CASE WHEN status = 'queued' THEN 'cancelled' ELSE 'cancelling' END,
+                    finished_at = CASE WHEN status = 'queued' THEN :now ELSE finished_at END
+                WHERE id = :id AND status IN ('queued', 'running')
+                RETURNING status
+                """
+            ),
+            {"id": run_id, "now": now_iso},
+        )
+        row = res.first()
+        return row[0] if row else None
+
+
+async def is_run_cancelling(engine: AsyncEngine, run_id: str) -> bool:
+    """Return True if a search_run has been marked cancelling or cancelled."""
+    async with engine.begin() as conn:
+        res = await conn.execute(
+            text("SELECT status FROM search_runs WHERE id = :id"),
+            {"id": run_id},
+        )
+        row = res.first()
+        return bool(row and row[0] in ("cancelling", "cancelled"))
+
+
+async def finish_run(
+    engine: AsyncEngine,
+    run_id: str,
+    worker_id: str,
+    *,
+    status: str = "completed",
+    now: datetime | None = None,
+) -> bool:
+    """Mark a claimed search_run as completed, failed, or cancelled."""
+    now_iso = _utc_iso(now)
+    async with engine.begin() as conn:
+        res = await conn.execute(
+            text(
+                """
+                UPDATE search_runs
+                SET status = :status,
+                    current_stage = :status,
+                    finished_at = :now
+                WHERE id = :id AND worker_id = :worker_id AND status IN ('running', 'cancelling')
+                """
+            ),
+            {
+                "status": status,
+                "now": now_iso,
+                "id": run_id,
+                "worker_id": worker_id,
+            },
+        )
+        return (res.rowcount or 0) > 0
+
+
+async def reclaim_expired_run_leases(
+    engine: AsyncEngine,
+    *,
+    lease_timeout_seconds: int = DEFAULT_LEASE_TIMEOUT_SECONDS,
+    now: datetime | None = None,
+) -> ReclaimResult:
+    """Recover search_runs with expired heartbeats; crashes count toward attempts -> 'dead'."""
+    ref_time = now or datetime.now(UTC)
+    if ref_time.tzinfo is None:
+        ref_time = ref_time.replace(tzinfo=UTC)
+    cutoff_iso = _utc_iso(ref_time - timedelta(seconds=lease_timeout_seconds))
+    now_iso = _utc_iso(ref_time)
+
+    async with engine.begin() as conn:
+        req_res = await conn.execute(
+            text(
+                """
+                UPDATE search_runs
+                SET status = 'queued',
+                    worker_id = NULL,
+                    heartbeat_at = NULL
+                WHERE status IN ('running', 'cancelling')
+                  AND heartbeat_at < :cutoff
+                  AND attempts < max_attempts
+                RETURNING id
+                """
+            ),
+            {"cutoff": cutoff_iso},
+        )
+        requeued_ids = [r[0] for r in req_res.fetchall()]
+
+        dead_res = await conn.execute(
+            text(
+                """
+                UPDATE search_runs
+                SET status = 'dead',
+                    worker_id = NULL,
+                    finished_at = :now
+                WHERE status IN ('running', 'cancelling')
+                  AND heartbeat_at < :cutoff
+                  AND attempts >= max_attempts
+                RETURNING id
+                """
+            ),
+            {"cutoff": cutoff_iso, "now": now_iso},
+        )
+        dead_ids = [r[0] for r in dead_res.fetchall()]
+
+    return ReclaimResult(requeued_ids=requeued_ids, dead_ids=dead_ids)
 
 
 async def reclaim_expired_leases(
