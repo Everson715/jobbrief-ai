@@ -21,9 +21,24 @@ Plataforma local-first de coleta inteligente de vagas, avaliação de aderência
 
 - **Sprint 0 (Planejamento & SDD v1.3 / SDD-OPS v0.2):** Concluída
 - **Sprint 1 (Fase 1.0 Spikes + Fase 1.1 Walking Skeleton & Mini-Eval):** Concluída (`142` testes automatizados em `pytest` + CI GitHub Actions + baseline `backend/evals/baseline_v1.md`)
-- **Próximo Passo — Sprint 2 (Fase 1.2 — Core Backend, Worker P0/P1 & Importação):**
-  1. `#7` — Schema SQLite WAL, Migrations Alembic e Modelos ORM completos
-  2. `#21` — `CompanyResolver` (`canonical_domain`) e merge determinístico de empresas
-  3. `#8` — API FastAPI (`127.0.0.1`) com segurança local (`Host`/`Origin`, `Content-Type`), `PIIRedactor` e endpoints core
-  4. `#9` — Worker isolado (filas P0/P1), Semáforos e SSE via `task_events`
-  5. `#10` — Extração em cascata (`/jobs/import-url`) e fallback (`/jobs/import-text`)
+- **Sprint 2 (Fase 1.2 — Core Backend, Worker P0/P1 & Importação):** Concluída (`185` testes automatizados em `pytest` cobrindo `#7`, `#21`, `#8`, `#9` e `#10`)
+- **Sprint 3 (Fase 1.3 — Dashboard Web Local MVP v1):** Em andamento
+  1. [x] `#11` — Setup Next.js + Telas de Perfil (`/profile`), Privacidade (Ollama vs. Cloud), pré-redação de PII e Backup Local (`/export`)
+  2. [ ] `#12` — **Próximo Passo:** Feed de Vagas (`/`), Modal de Importação (URL/Texto + SSE) e Workspace Vaga + Briefing (`/jobs/[id]`)
+
+## Como Rodar Localmente
+
+```bash
+# 1. Backend API (http://127.0.0.1:8000)
+cd backend
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 2. Worker isolado (filas P0/P1 + SSE task_events)
+cd backend
+.venv/bin/python -m app.worker
+
+# 3. Frontend Dashboard (http://127.0.0.1:3000)
+cd frontend
+npm run dev
+```
