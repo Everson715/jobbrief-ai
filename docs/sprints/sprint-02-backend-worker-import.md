@@ -31,8 +31,8 @@ Transformar o Walking Skeleton da Sprint 1 em uma arquitetura backend resiliente
 > *A preencher conforme as issues desta sprint forem executadas.*
 
 - [x] `#7` — Schema SQLite WAL + Alembic + modelos ORM (`feat/7-schema-alembic`, 15 tabelas, trigger `trg_jobs_initial_status_history`, `app_settings`, `idx_company_briefings_active`, `transition_job_status` + testes em `test_db_schema.py`)
-- [ ] `#21` — `CompanyResolver` + merge determinístico (`feat/21-company-resolver`, `extract_canonical_domain` com blocklist de ATS, `normalize_company_slug`, promoção/auto-merge, reconciliação de briefings + testes em `test_company_resolver.py`)
-- [ ] `#8` — FastAPI local + `Host`/`Origin` + `PIIRedactor` + `/export` + `/tasks`
+- [x] `#21` — `CompanyResolver` + merge determinístico (`feat/21-company-resolver`, `extract_canonical_domain` com blocklist de ATS, `normalize_company_slug`, promoção/auto-merge, reconciliação de briefings + testes em `test_company_resolver.py`)
+- [x] `#8` — FastAPI local (`127.0.0.1`) + `LocalSecurityMiddleware` (ASGI puro: `Host`/`Origin`/`Content-Type`) + `PIIRedactor` + `/profile`, `/jobs`, `/companies`, `/tasks`, `/export` + testes em `test_pii_redactor.py` e `test_api_core.py`
 - [ ] `#9` — `worker.py` (P0/P1, semáforos, cancelamento, SSE `stream_closed`, retenção 7d)
 - [ ] `#10` — `job_extractor.py` (cascata URL + fallback `import-text`)
 
