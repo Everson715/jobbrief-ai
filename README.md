@@ -22,9 +22,8 @@ Plataforma local-first de coleta inteligente de vagas, avaliação de aderência
 - **Sprint 0 (Planejamento & SDD v1.3 / SDD-OPS v0.2):** Concluída
 - **Sprint 1 (Fase 1.0 Spikes + Fase 1.1 Walking Skeleton & Mini-Eval):** Concluída (`142` testes automatizados em `pytest` + CI GitHub Actions + baseline `backend/evals/baseline_v1.md`)
 - **Sprint 2 (Fase 1.2 — Core Backend, Worker P0/P1 & Importação):** Concluída (`185` testes automatizados em `pytest` cobrindo `#7`, `#21`, `#8`, `#9` e `#10`)
-- **Sprint 3 (Fase 1.3 — Dashboard Web Local MVP v1):** Em andamento
-  1. [x] `#11` — Setup Next.js + Telas de Perfil (`/profile`), Privacidade (Ollama vs. Cloud), pré-redação de PII e Backup Local (`/export`)
-  2. [ ] `#12` — **Próximo Passo:** Feed de Vagas (`/`), Modal de Importação (URL/Texto + SSE) e Workspace Vaga + Briefing (`/jobs/[id]`)
+- **Sprint 3 (Fase 1.3 — Dashboard Web Local MVP v1):** Concluída (`#11` e `#12` — `/`, `/profile`, `/jobs/[id]`, Modal Import URL/Texto com SSE e Briefing verificado)
+- **Próximo Passo — Sprint 4:** Coleta Tier 1 & Catálogo Multi-Board
 
 ## Como Rodar Localmente
 
