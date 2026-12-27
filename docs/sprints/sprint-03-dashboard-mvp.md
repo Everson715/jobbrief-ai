@@ -1,6 +1,6 @@
 # Sprint 3 — Dashboard Web Local (MVP v1)
 
-- **Status:** Planejada
+- **Status:** Em andamento
 - **Fases Cobertas:** Fase 1.3 (Dashboard Web Local)
 - **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
 
@@ -26,7 +26,7 @@ Entregar a primeira versão utilizável de ponta a ponta pelo navegador (MVP da 
 ## O que foi feito
 > *A preencher conforme as issues desta sprint forem executadas.*
 
-- [ ] `#11` — Setup Next.js + `/profile` + privacidade + backup `/export`
+- [x] `#11` — Setup Next.js + `/profile` + privacidade + backup `/export` (`frontend/` com Next.js 15 App Router, TypeScript, Tailwind CSS v4, TanStack Query, cliente tipado `src/lib/api.ts`, editor de perfil com `profile_version`, indicador Ollama vs. Cloud, prévia editável de redação de PII em `/profile/import-resume` e download JSON/SQLite com aviso de backup não criptografado)
 - [ ] `#12` — Feed `/` + Modal Import URL/Texto + SSE + Workspace `/jobs/[id]`
 
 ### Decisões / Notas da Sprint
