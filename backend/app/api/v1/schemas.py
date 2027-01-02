@@ -171,6 +171,21 @@ class JobStatusUpdateResponse(BaseModel):
     history_entry: JobStatusHistoryResponse
 
 
+class BatchReevaluateRequest(BaseModel):
+    job_ids: list[str] | None = None
+    only_active: bool = True
+    min_previous_score: int | None = Field(default=None, ge=0, le=100)
+    limit: int = Field(default=20, ge=1, le=100)
+
+
+class BatchReevaluateResponse(BaseModel):
+    profile_version: int
+    enqueued_count: int
+    skipped_already_queued: int
+    task_ids: list[str]
+    job_ids: list[str]
+
+
 # --- Tasks ---
 
 

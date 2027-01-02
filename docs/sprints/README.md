@@ -11,7 +11,7 @@ Este diretório organiza a execução do **JobBrief AI** em Sprints incrementais
 | **Sprint 2** | Core Backend, Worker P0/P1 & Importação | Fase 1.2 | `#7`, `#21`, `#8`, `#9`, `#10` | Concluída | [sprint-02-backend-worker-import.md](./sprint-02-backend-worker-import.md) |
 | **Sprint 3** | Dashboard Web Local (MVP v1) | Fase 1.3 | `#11`, `#12` | Concluída | [sprint-03-dashboard-mvp.md](./sprint-03-dashboard-mvp.md) |
 | **Sprint 4** | Coleta Tier 1, Catálogo & Integridade | Fase 2 | `#13`, `#22`, `#23`, `#24`, `#14` | Concluída | [sprint-04-coleta-tier1.md](./sprint-04-coleta-tier1.md) |
-| **Sprint 5** | Escala, Embeddings & Golden Set | Fase 3 | `#15`, `#16` | Próxima | [sprint-05-escala-e-eval.md](./sprint-05-escala-e-eval.md) |
+| **Sprint 5** | Escala, Embeddings & Golden Set | Fase 3 | `#15`, `#16` | Em andamento | [sprint-05-escala-e-eval.md](./sprint-05-escala-e-eval.md) |
 | **Sprint 6** | Automação Contínua, Tier 2 Opt-in & Pós-v1 | Fase 4 + Fase 5 | `#17`, `#18`, `#19` | Planejada | [sprint-06-automacao-e-pos-v1.md](./sprint-06-automacao-e-pos-v1.md) |
 
 ## Convenção de Registro

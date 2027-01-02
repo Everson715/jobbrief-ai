@@ -57,6 +57,7 @@ class LLMUsage(BaseModel):
     purpose: LLMCallPurpose
     tokens_in: int = Field(default=0, ge=0)
     tokens_out: int = Field(default=0, ge=0)
+    cached_tokens: int = Field(default=0, ge=0)
     estimated_cost_usd: float = Field(default=0.0, ge=0.0)
 
 
@@ -78,6 +79,16 @@ class TaskCostTracker:
         return sum(c.tokens_out for c in self.calls)
 
     @property
+    def total_cached_tokens(self) -> int:
+        return sum(c.cached_tokens for c in self.calls)
+
+    @property
+    def cache_hit_rate(self) -> float:
+        if self.total_tokens_in <= 0:
+            return 0.0
+        return round(self.total_cached_tokens / self.total_tokens_in, 4)
+
+    @property
     def estimated_cost_usd(self) -> float:
         return round(sum(c.estimated_cost_usd for c in self.calls), 8)
 
@@ -94,6 +105,8 @@ class TaskCostTracker:
             "total_calls": len(self.calls),
             "total_tokens_in": self.total_tokens_in,
             "total_tokens_out": self.total_tokens_out,
+            "total_cached_tokens": self.total_cached_tokens,
+            "cache_hit_rate": self.cache_hit_rate,
             "estimated_cost_usd": self.estimated_cost_usd,
             "entailment_calls": self.entailment_calls_count,
             "entailment_cost_usd": self.entailment_cost_usd,
@@ -107,6 +120,7 @@ class RawLLMResult:
     raw_text: str
     tokens_in: int
     tokens_out: int
+    cached_tokens: int = 0
 
 
 @dataclass(frozen=True)
@@ -210,7 +224,13 @@ class GeminiLLMClient:
         usage_meta = getattr(response, "usage_metadata", None)
         tokens_in = int(getattr(usage_meta, "prompt_token_count", 0) or 0)
         tokens_out = int(getattr(usage_meta, "candidates_token_count", 0) or 0)
-        return RawLLMResult(raw_text=raw_text, tokens_in=tokens_in, tokens_out=tokens_out)
+        cached_tokens = int(getattr(usage_meta, "cached_content_token_count", 0) or 0)
+        return RawLLMResult(
+            raw_text=raw_text,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            cached_tokens=cached_tokens,
+        )
 
     async def generate_structured(
         self,
@@ -252,6 +272,7 @@ class GeminiLLMClient:
                 purpose=purpose,
                 tokens_in=raw.tokens_in,
                 tokens_out=raw.tokens_out,
+                cached_tokens=raw.cached_tokens,
                 estimated_cost_usd=self._settings.estimate_cost_usd(
                     model_name, raw.tokens_in, raw.tokens_out
                 ),

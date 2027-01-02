@@ -5,12 +5,14 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Body, HTTPException, Query, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import DbSession
 from app.api.v1.schemas import (
+    BatchReevaluateRequest,
+    BatchReevaluateResponse,
     CompanyBriefingResponse,
     CompanySummary,
     ImportTextRequest,
@@ -366,6 +368,94 @@ async def update_job_status(
             note=entry.note,
             changed_at=entry.changed_at,
         ),
+    )
+
+
+@router.post(
+    "/re-evaluate-stale",
+    response_model=BatchReevaluateResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def re_evaluate_stale_jobs(
+    session: DbSession,
+    payload: Annotated[BatchReevaluateRequest | None, Body()] = None,
+) -> BatchReevaluateResponse:
+    req = payload or BatchReevaluateRequest()
+    profile_version = (
+        await session.execute(
+            select(CandidateProfile.version)
+            .order_by(CandidateProfile.updated_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if profile_version is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Candidate profile not found",
+        )
+
+    stmt = select(Job).options(selectinload(Job.evaluations))
+    if req.only_active:
+        stmt = stmt.where(Job.is_active.is_(True))
+    if req.job_ids:
+        stmt = stmt.where(Job.id.in_(req.job_ids))
+    stmt = stmt.order_by(Job.last_seen_at.desc())
+
+    jobs = list((await session.execute(stmt)).scalars().all())
+    explicit_ids = bool(req.job_ids)
+    candidates: list[Job] = []
+    for job in jobs:
+        ev = _latest_evaluation(job.evaluations, profile_version)
+        if ev is None:
+            if not explicit_ids:
+                continue
+        else:
+            if not ev.is_stale:
+                continue
+            if req.min_previous_score is not None and ev.fit_score < req.min_previous_score:
+                continue
+        candidates.append(job)
+
+    already_queued_ids = set(
+        (
+            await session.scalars(
+                select(ImportTask.job_id).where(
+                    ImportTask.input_type == "re_evaluate",
+                    ImportTask.status.in_(("queued", "running")),
+                    ImportTask.job_id.is_not(None),
+                )
+            )
+        ).all()
+    )
+
+    task_ids: list[str] = []
+    enqueued_job_ids: list[str] = []
+    skipped = 0
+    for job in candidates:
+        if len(enqueued_job_ids) >= req.limit:
+            break
+        if job.id in already_queued_ids:
+            skipped += 1
+            continue
+        task = ImportTask(
+            input_type="re_evaluate",
+            job_id=job.id,
+            status="queued",
+            current_stage="queued",
+        )
+        session.add(task)
+        await session.flush()
+        task_ids.append(task.id)
+        enqueued_job_ids.append(job.id)
+        already_queued_ids.add(job.id)
+
+    await session.commit()
+    return BatchReevaluateResponse(
+        profile_version=profile_version,
+        enqueued_count=len(enqueued_job_ids),
+        skipped_already_queued=skipped,
+        task_ids=task_ids,
+        job_ids=enqueued_job_ids,
     )
 
 

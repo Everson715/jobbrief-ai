@@ -1,6 +1,6 @@
 # Sprint 5 — Escala, Embeddings & Golden Set
 
-- **Status:** Planejada
+- **Status:** Em andamento
 - **Fases Cobertas:** Fase 3 (Escala, Embeddings & Golden Set)
 - **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
 
@@ -26,7 +26,7 @@ Otimizar custo e qualidade do funil de ranqueamento em coletas maiores introduzi
 ## O que foi feito
 > *A preencher conforme as issues desta sprint forem executadas.*
 
-- [ ] `#15` — Embeddings Top-N + reavaliação seletiva + benchmark de prompt caching
+- [x] `#15` — Embeddings Top-N + reavaliação seletiva + benchmark de prompt caching (`backend/app/services/embeddings.py`, telemetria `cached_tokens`/`cache_hit_rate` em `backend/app/llm/client.py`, endpoint `POST /api/v1/jobs/re-evaluate-stale` e `backend/tests/test_embeddings_caching.py`; `222 passed` no `pytest`)
 - [ ] `#16` — Golden Set (30–50 vagas) + `evals/run_eval.py`
 
 ### Decisões / Notas da Sprint
