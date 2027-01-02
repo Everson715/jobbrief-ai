@@ -1,6 +1,6 @@
 # Sprint 6 — Automação Contínua, Tier 2 Opt-in & Pós-v1
 
-- **Status:** Em andamento
+- **Status:** Concluída
 - **Fases Cobertas:** Fase 4 (Automação Contínua & Tier 2 Opt-in) + Fase 5 (Evoluções Pós-v1)
 - **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
 
@@ -29,7 +29,7 @@ Fechar a operação recorrente do sistema (scheduler, painel de fontes e custos)
 
 - [x] `#17` — Scheduler + cancelamento de runs + telas `/sources` e `/runs` (`backend/app/services/scheduler.py`, `backend/app/api/v1/sources.py`, `runs.py`, `backend/tests/test_sources_runs_scheduler.py` e páginas `/sources` e `/runs` no `frontend/`)
 - [x] `#18` — Conectores Tier 2 Opt-in (Playwright isolado + `context.route()`) (`backend/app/collectors/tier2_optin/` com `PlaywrightIsolatedFetcher`, `build_sanitized_browser_env`, `validate_browser_request_url`, `WellfoundCollector`, `IndeedCollector`, `GlassdoorCollector` e `backend/tests/test_tier2_optin.py`)
-- [ ] `#19` — Evoluções Pós-v1 (CV, Alertas Telegram/Discord, Prep de Entrevista)
+- [x] `#19` — Evoluções Pós-v1 (CV, Alertas Telegram/Discord, Prep de Entrevista) (`backend/app/services/notifications.py`, `career_prep.py`, endpoints `GET /jobs/{id}/tailor-resume`, `GET /jobs/{id}/interview-prep`, `GET /runs/alerts/preview` e `backend/tests/test_post_v1_features.py`)
 
 ### Decisões / Notas da Sprint
 - *(registrar aqui resultados de estabilidade de fontes Tier 2 e prioridades pós-v1)*

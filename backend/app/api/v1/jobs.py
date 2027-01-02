@@ -38,6 +38,12 @@ from app.models import (
     JobSource,
     utc_now,
 )
+from app.services.career_prep import (
+    InterviewPrepResult,
+    ResumeTailoringResult,
+    generate_interview_prep,
+    generate_resume_tailoring,
+)
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -326,6 +332,85 @@ async def get_job_detail(
             for h in history_sorted
         ],
         briefing=_to_briefing_response(active_briefing) if active_briefing else None,
+    )
+
+
+@router.get("/{job_id}/tailor-resume", response_model=ResumeTailoringResult)
+async def tailor_resume_for_job(
+    job_id: str,
+    session: DbSession,
+) -> ResumeTailoringResult:
+    job = (
+        await session.execute(
+            select(Job)
+            .where(Job.id == job_id)
+            .options(selectinload(Job.company), selectinload(Job.evaluations))
+        )
+    ).scalar_one_or_none()
+    if job is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+
+    profile = (
+        await session.execute(
+            select(CandidateProfile).order_by(CandidateProfile.updated_at.desc()).limit(1)
+        )
+    ).scalar_one_or_none()
+    if profile is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Candidate profile not found",
+        )
+
+    latest_eval = (
+        max(job.evaluations, key=lambda ev: _ensure_utc(ev.evaluated_at))
+        if job.evaluations
+        else None
+    )
+    return generate_resume_tailoring(
+        job=job,
+        company_name=job.company.name,
+        profile=profile,
+        evaluation=latest_eval,
+    )
+
+
+@router.get("/{job_id}/interview-prep", response_model=InterviewPrepResult)
+async def interview_prep_for_job(
+    job_id: str,
+    session: DbSession,
+) -> InterviewPrepResult:
+    job = (
+        await session.execute(
+            select(Job)
+            .where(Job.id == job_id)
+            .options(selectinload(Job.company), selectinload(Job.evaluations))
+        )
+    ).scalar_one_or_none()
+    if job is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+
+    latest_eval = (
+        max(job.evaluations, key=lambda ev: _ensure_utc(ev.evaluated_at))
+        if job.evaluations
+        else None
+    )
+    active_briefing = (
+        await session.execute(
+            select(CompanyBriefing)
+            .where(
+                CompanyBriefing.company_id == job.company_id,
+                CompanyBriefing.is_superseded.is_(False),
+            )
+            .order_by(CompanyBriefing.generated_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+
+    return generate_interview_prep(
+        job=job,
+        company_name=job.company.name,
+        evaluation=latest_eval,
+        briefing=active_briefing,
     )
 
 

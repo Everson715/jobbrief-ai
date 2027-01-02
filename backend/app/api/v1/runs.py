@@ -26,6 +26,7 @@ from app.services.cost_estimator import (
     RunCostEstimateResponse,
     estimate_run_cost,
 )
+from app.services.notifications import AlertDigestResponse, build_high_fit_digest
 from app.services.scheduler import (
     ScheduleConfig,
     get_schedule_config,
@@ -210,6 +211,19 @@ async def update_run_schedule(
     updated = await save_schedule_config(session, payload)
     await session.commit()
     return updated
+
+
+@router.get("/alerts/preview", response_model=AlertDigestResponse)
+async def preview_high_fit_alerts(
+    session: DbSession,
+    min_fit_score: Annotated[int, Query(ge=0, le=100)] = 85,
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+) -> AlertDigestResponse:
+    return await build_high_fit_digest(
+        session,
+        min_fit_score=min_fit_score,
+        limit=limit,
+    )
 
 
 @router.post("/estimate", response_model=RunCostEstimateResponse)
