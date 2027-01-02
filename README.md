@@ -24,7 +24,8 @@ Plataforma local-first de coleta inteligente de vagas, avaliação de aderência
 - **Sprint 2 (Fase 1.2 — Core Backend, Worker P0/P1 & Importação):** Concluída (`185` testes automatizados em `pytest` cobrindo `#7`, `#21`, `#8`, `#9` e `#10`)
 - **Sprint 3 (Fase 1.3 — Dashboard Web Local MVP v1):** Concluída (`#11` e `#12` — `/`, `/profile`, `/jobs/[id]`, Modal Import URL/Texto com SSE e Briefing verificado)
 - **Sprint 4 (Fase 2 — Coleta Tier 1 & Catálogo Multi-Board):** Concluída (`219` testes automatizados em `pytest` cobrindo `#13`, `#22`, `#23`, `#24` e `#14` — 8 conectores Tier 1, dedup 2 níveis, ciclo de vida, catálogo `data/ats_catalog.json`, filtro multi-moeda FX, Search Planner e `POST /runs/estimate`)
-- **Próximo Passo — Sprint 5:** Escala, Embeddings & Golden Set (`#15`, `#16`)
+- **Sprint 5 (Fase 3 — Escala, Embeddings & Golden Set):** Concluída (`225` testes automatizados em `pytest` cobrindo `#15` e `#16` — `EmbeddingRanker` Top-N, telemetria de prompt caching, `POST /jobs/re-evaluate-stale`, Golden Set de 40 casos e `evals/run_eval.py`)
+- **Próximo Passo — Sprint 6:** Automação Contínua, Tier 2 Opt-in & Pós-v1 (`#17`, `#18`, `#19`)
 
 ## Como Rodar Localmente
 
