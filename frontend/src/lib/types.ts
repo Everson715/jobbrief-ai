@@ -213,3 +213,105 @@ export interface TaskListResponse {
   limit: number;
   offset: number;
 }
+
+// --- Sources & SearchRuns (Issue #17) ---
+
+export interface SourceBoardResponse {
+  id: string;
+  ats_type: string;
+  ats_token: string;
+  board_url: string;
+  is_active: boolean;
+  is_tier2: boolean;
+  tier2_opt_in_at: string | null;
+  tier2_tos_version: string | null;
+  last_success_at: string | null;
+  created_at: string;
+  company: CompanySummary;
+}
+
+export interface SourceListResponse {
+  items: SourceBoardResponse[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface SourceCreateRequest {
+  company_name: string;
+  company_domain?: string | null;
+  ats_type: string;
+  ats_token: string;
+  board_url: string;
+  is_active?: boolean;
+  accept_tier2_tos?: boolean;
+}
+
+export interface SeedCatalogResponse {
+  inserted_count: number;
+  total_boards: number;
+}
+
+export interface RunSourceLogResponse {
+  id: string;
+  company_board_id: string | null;
+  source_id: string;
+  stage: string;
+  status: string;
+  raw_count: number;
+  new_count: number;
+  duplicate_count: number;
+  error_message: string | null;
+  started_at: string;
+  duration_ms: number;
+}
+
+export interface SearchRunResponse {
+  id: string;
+  profile_id: string;
+  profile_version: number;
+  trigger_type: string;
+  status: string;
+  current_stage: string;
+  attempts: number;
+  max_attempts: number;
+  worker_id: string | null;
+  total_tokens_in: number;
+  total_tokens_out: number;
+  estimated_cost_usd: number;
+  metrics_json: Record<string, unknown>;
+  started_at: string;
+  finished_at: string | null;
+  source_logs: RunSourceLogResponse[];
+}
+
+export interface SearchRunListResponse {
+  items: SearchRunResponse[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface RunCostEstimateResponse {
+  active_boards_count: number;
+  estimated_raw_jobs: number;
+  estimated_jobs_to_evaluate: number;
+  estimated_briefings: number;
+  llm_provider: string;
+  fast_model: string;
+  reasoning_model: string;
+  estimated_tokens_in: number;
+  estimated_tokens_out: number;
+  estimated_cost_usd: number;
+  fx_rates_updated_at: string;
+  caps_applied: Record<string, number>;
+}
+
+export interface ScheduleConfig {
+  enabled: boolean;
+  interval_hours: number;
+  max_jobs_to_evaluate: number | null;
+  max_briefings: number | null;
+  last_enqueued_at: string | null;
+  next_run_at: string | null;
+}

@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, ShieldCheck, UserCircle } from "lucide-react";
+import { Briefcase, Database, PlayCircle, ShieldCheck, UserCircle } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Vagas", icon: Briefcase },
+  { href: "/sources", label: "Fontes", icon: Database },
+  { href: "/runs", label: "Execuções", icon: PlayCircle },
   { href: "/profile", label: "Perfil & Backup", icon: UserCircle },
 ];
 

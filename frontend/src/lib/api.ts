@@ -8,6 +8,14 @@ import type {
   JobUserStatus,
   ProfileResponse,
   ProfileUpdateRequest,
+  RunCostEstimateResponse,
+  ScheduleConfig,
+  SearchRunListResponse,
+  SearchRunResponse,
+  SeedCatalogResponse,
+  SourceBoardResponse,
+  SourceCreateRequest,
+  SourceListResponse,
   TaskListResponse,
   TaskResponse,
 } from "./types";
@@ -274,4 +282,96 @@ export async function cancelTask(taskId: string): Promise<TaskResponse> {
       body: JSON.stringify({}),
     },
   );
+}
+
+// --- Sources (Issue #17) ---
+
+export async function listSources(): Promise<SourceListResponse> {
+  return apiFetch<SourceListResponse>("/sources?limit=200");
+}
+
+export async function createSource(
+  payload: SourceCreateRequest,
+): Promise<SourceBoardResponse> {
+  return apiFetch<SourceBoardResponse>("/sources", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function seedCatalogSources(
+  regions?: string[],
+): Promise<SeedCatalogResponse> {
+  return apiFetch<SeedCatalogResponse>("/sources/seed-catalog", {
+    method: "POST",
+    body: JSON.stringify(regions ? { regions } : {}),
+  });
+}
+
+export async function updateSource(
+  sourceId: string,
+  payload: { is_active?: boolean; accept_tier2_tos?: boolean },
+): Promise<SourceBoardResponse> {
+  return apiFetch<SourceBoardResponse>(
+    `/sources/${encodeURIComponent(sourceId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function deleteSource(sourceId: string): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/sources/${encodeURIComponent(sourceId)}`,
+    { method: "DELETE" },
+  );
+  if (!response.ok) {
+    throw new ApiError(response.status, `HTTP ${response.status}`);
+  }
+}
+
+// --- Search Runs & Schedule (Issue #17) ---
+
+export async function listRuns(): Promise<SearchRunListResponse> {
+  return apiFetch<SearchRunListResponse>("/runs?limit=50");
+}
+
+export async function createRun(payload?: {
+  max_jobs_to_evaluate?: number | null;
+  max_briefings?: number | null;
+}): Promise<SearchRunResponse> {
+  return apiFetch<SearchRunResponse>("/runs", {
+    method: "POST",
+    body: JSON.stringify(payload ?? {}),
+  });
+}
+
+export async function cancelRun(runId: string): Promise<void> {
+  await apiFetch(`/runs/${encodeURIComponent(runId)}/cancel`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export async function estimateRunCost(payload?: {
+  include_catalog_boards?: boolean;
+}): Promise<RunCostEstimateResponse> {
+  return apiFetch<RunCostEstimateResponse>("/runs/estimate", {
+    method: "POST",
+    body: JSON.stringify(payload ?? {}),
+  });
+}
+
+export async function getSchedule(): Promise<ScheduleConfig> {
+  return apiFetch<ScheduleConfig>("/runs/schedule");
+}
+
+export async function updateSchedule(
+  payload: ScheduleConfig,
+): Promise<ScheduleConfig> {
+  return apiFetch<ScheduleConfig>("/runs/schedule", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
