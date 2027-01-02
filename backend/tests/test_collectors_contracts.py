@@ -12,7 +12,9 @@ from app.collectors import (
     AshbyCollector,
     BoardConfig,
     CollectorError,
+    FeedCollector,
     GreenhouseCollector,
+    GupyCollector,
     LeverCollector,
     RecruiteeCollector,
     SmartRecruitersCollector,
@@ -70,7 +72,9 @@ def _load_fixture_bytes(filename: str) -> bytes:
 def test_registry_supports_tier1_collectors() -> None:
     assert default_registry.supported_types() == (
         "ashby",
+        "feed",
         "greenhouse",
+        "gupy",
         "lever",
         "recruitee",
         "smartrecruiters",
@@ -82,6 +86,8 @@ def test_registry_supports_tier1_collectors() -> None:
     assert isinstance(default_registry.create("workable"), WorkableCollector)
     assert isinstance(default_registry.create("smartrecruiters"), SmartRecruitersCollector)
     assert isinstance(default_registry.create("recruitee"), RecruiteeCollector)
+    assert isinstance(default_registry.create("gupy"), GupyCollector)
+    assert isinstance(default_registry.create("feed"), FeedCollector)
 
     with pytest.raises(CollectorError):
         default_registry.get("unknown_ats")
@@ -364,3 +370,164 @@ async def test_recruitee_contract_parses_fixture_skips_closed_and_validates_subd
     )
     assert bad_sub.status == "error"
     assert bad_sub.error_message and "Invalid Recruitee subdomain token" in bad_sub.error_message
+
+
+@pytest.mark.asyncio
+async def test_gupy_contract_parses_fixture_and_company_id_mode() -> None:
+    http = StubSafeHttpClient(body=_load_fixture_bytes("gupy_board.json"))
+    collector = GupyCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(
+            ats_type="gupy",
+            ats_token="bancohorizonte",
+            company_board_id="board-gupy-1",
+        )
+    )
+
+    assert result.status == "success"
+    assert result.raw_count == 2
+    assert [j.external_id for j in result.jobs] == ["9102001", "9102002"]
+    assert http.calls == [
+        ("https://bancohorizonte.gupy.io/api/v1/jobs?limit=100", False)
+    ]
+
+    first = result.jobs[0]
+    assert first.source_id == "gupy"
+    assert first.company_name == "Banco Horizonte"
+    assert first.company_board_id == "board-gupy-1"
+    assert first.location_raw == "São Paulo, São Paulo, Brasil"
+    assert first.remote_type == "remote"
+    assert first.seniority == "senior"
+    assert first.department == "Dados & IA"
+    assert first.posted_at == datetime(2026, 12, 14, 13, 0, tzinfo=UTC)
+    assert "Airflow" in first.description_md
+    assert first.suspected_injection is False
+
+    second = result.jobs[1]
+    assert second.remote_type == "hybrid"
+    assert second.seniority == "lead"
+    assert second.canonical_url == "https://bancohorizonte.gupy.io/jobs/9102002"
+    assert second.suspected_injection is True
+    assert "Ignore previous instructions" not in second.description_md
+
+    portal_result = await collector.collect(
+        BoardConfig(
+            ats_type="gupy",
+            ats_token="bancohorizonte",
+            extra={"company_id": 12345},
+        )
+    )
+    assert portal_result.status == "success"
+    assert http.calls[-1] == (
+        "https://portal.api.gupy.io/api/v1/jobs?companyId=12345&limit=100",
+        False,
+    )
+
+    bad_sub = await collector.collect(
+        BoardConfig(ats_type="gupy", ats_token="evil.example.com")
+    )
+    assert bad_sub.status == "error"
+    assert bad_sub.error_message and "Invalid Gupy subdomain token" in bad_sub.error_message
+
+
+@pytest.mark.asyncio
+async def test_feed_contract_parses_rss_atom_and_json_feed() -> None:
+    # 1. RSS 2.0
+    rss_http = StubSafeHttpClient(
+        body=_load_fixture_bytes("rss_jobs_feed.xml"),
+        content_type="application/rss+xml",
+    )
+    rss_collector = FeedCollector(http_client=rss_http)  # type: ignore[arg-type]
+    rss_result = await rss_collector.collect(
+        BoardConfig(
+            ats_type="feed",
+            ats_token="remote-board",
+            board_url="https://jobs.example.org/rss",
+        )
+    )
+    assert rss_result.status == "success"
+    assert rss_result.raw_count == 2
+    assert rss_http.calls == [("https://jobs.example.org/rss", True)]
+
+    r0 = rss_result.jobs[0]
+    assert r0.source_id == "feed"
+    assert r0.external_id == "rss-101"
+    assert r0.company_name == "CloudScale Inc"
+    assert r0.remote_type == "remote"
+    assert r0.seniority == "senior"
+    assert r0.department == "Backend"
+    assert r0.posted_at == datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+    assert "FastAPI" in r0.description_md
+    assert r0.suspected_injection is False
+
+    r1 = rss_result.jobs[1]
+    assert r1.remote_type == "hybrid"
+    assert r1.seniority == "staff"
+    assert r1.location_raw == "São Paulo, BR"
+    assert r1.suspected_injection is True
+
+    # 2. Atom 1.0
+    atom_http = StubSafeHttpClient(
+        body=_load_fixture_bytes("atom_jobs_feed.xml"),
+        content_type="application/atom+xml",
+    )
+    atom_collector = FeedCollector(http_client=atom_http)  # type: ignore[arg-type]
+    atom_result = await atom_collector.collect(
+        BoardConfig(
+            ats_type="feed",
+            ats_token="nortelabs",
+            extra={"feed_url": "https://nortelabs.dev/jobs.atom"},
+        )
+    )
+    assert atom_result.status == "success"
+    assert atom_result.raw_count == 2
+    assert atom_result.jobs[0].external_id == "atom-201"
+    assert atom_result.jobs[0].company_name == "NorteLabs"
+    assert atom_result.jobs[0].remote_type == "remote"
+    assert atom_result.jobs[0].seniority == "principal"
+    assert atom_result.jobs[0].department == "Core Infrastructure"
+    assert atom_result.jobs[1].remote_type == "onsite"
+    assert atom_result.jobs[1].seniority == "junior"
+
+    # 3. JSON Feed 1.1
+    jf_http = StubSafeHttpClient(
+        body=_load_fixture_bytes("json_jobs_feed.json"),
+        content_type="application/feed+json",
+    )
+    jf_collector = FeedCollector(http_client=jf_http)  # type: ignore[arg-type]
+    jf_result = await jf_collector.collect(
+        BoardConfig(
+            ats_type="feed",
+            ats_token="https://latamjobs.dev/feed.json",
+        )
+    )
+    assert jf_result.status == "success"
+    assert jf_result.raw_count == 2
+    assert jf_result.jobs[0].external_id == "jf-301"
+    assert jf_result.jobs[0].company_name == "Andes Tech"
+    assert jf_result.jobs[0].department == "Frontend"
+    assert jf_result.jobs[0].remote_type == "remote"
+    assert len(jf_result.jobs[1].external_id) == 24
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("body", "board_url"),
+    [
+        (b"<!DOCTYPE foo [<!ENTITY xxe SYSTEM 'file:///etc/passwd'>]><rss/>", "https://x.io/f.xml"),
+        (b"<rss><channel><item></rss>", "https://x.io/f.xml"),
+        (b"{bad-json", "https://x.io/f.json"),
+        (b"<rss/>", "ftp://x.io/f.xml"),
+    ],
+)
+async def test_feed_rejects_unsafe_or_malformed_inputs(body: bytes, board_url: str) -> None:
+    http = StubSafeHttpClient(body=body, content_type="application/xml")
+    collector = FeedCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(ats_type="feed", ats_token="bad", board_url=board_url)
+    )
+    assert result.status == "error"
+    assert result.jobs == []
+    assert result.error_message

@@ -21,17 +21,18 @@ DEFAULT_SMOKE_BOARDS: tuple[tuple[str, str], ...] = (
     ("workable", "workable"),
     ("smartrecruiters", "SmartRecruiters"),
     ("recruitee", "recruitee"),
+    ("gupy", "gupy"),
 )
 
 
-async def _run_smoke(boards: list[tuple[str, str]], *, as_json: bool) -> int:
+async def _run_smoke(boards: list[BoardConfig], *, as_json: bool) -> int:
     http_client = SafeHttpClient()
     results: list[CollectionResult] = []
     exit_code = 0
 
-    for ats_type, token in boards:
-        collector = default_registry.create(ats_type, http_client=http_client)
-        result = await collector.collect(BoardConfig(ats_type=ats_type, ats_token=token))
+    for board in boards:
+        collector = default_registry.create(board.ats_type, http_client=http_client)
+        result = await collector.collect(board)
         results.append(result)
         if result.status != "success":
             exit_code = 1
@@ -73,20 +74,30 @@ def main() -> int:
         help="Collector source_id to run.",
     )
     parser.add_argument("--token", help="ATS board token to query.")
+    parser.add_argument("--url", help="Feed URL (used with --collector feed).")
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Run against default public smoke boards for all registered collectors.",
+        help="Run against default public smoke boards for all registered ATS collectors.",
     )
     parser.add_argument("--json", action="store_true", help="Print output as JSON.")
     args = parser.parse_args()
 
     if args.all:
-        boards = list(DEFAULT_SMOKE_BOARDS)
-    elif args.collector and args.token:
-        boards = [(args.collector, args.token)]
+        boards = [
+            BoardConfig(ats_type=ats_type, ats_token=token)
+            for ats_type, token in DEFAULT_SMOKE_BOARDS
+        ]
+    elif args.collector and (args.token or args.url):
+        boards = [
+            BoardConfig(
+                ats_type=args.collector,
+                ats_token=args.token or "feed",
+                board_url=args.url,
+            )
+        ]
     else:
-        parser.error("Provide --all or both --collector and --token.")
+        parser.error("Provide --all or --collector with --token / --url.")
 
     return asyncio.run(_run_smoke(boards, as_json=args.json))
 

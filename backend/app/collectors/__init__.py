@@ -1,4 +1,4 @@
-"""JobBrief AI structured job collectors package (Issues #13, #22)."""
+"""JobBrief AI structured job collectors package (Issues #13, #22, #23)."""
 
 from app.collectors.ashby import AshbyCollector
 from app.collectors.base import (
@@ -19,7 +19,9 @@ from app.collectors.base import (
     parse_timestamp,
     validate_board_token,
 )
+from app.collectors.feed import FeedCollector
 from app.collectors.greenhouse import GreenhouseCollector
+from app.collectors.gupy import GupyCollector
 from app.collectors.lever import LeverCollector
 from app.collectors.recruitee import RecruiteeCollector
 from app.collectors.smartrecruiters import SmartRecruitersCollector
@@ -32,6 +34,8 @@ default_registry.register(AshbyCollector)
 default_registry.register(WorkableCollector)
 default_registry.register(SmartRecruitersCollector)
 default_registry.register(RecruiteeCollector)
+default_registry.register(GupyCollector)
+default_registry.register(FeedCollector)
 
 __all__ = [
     "AshbyCollector",
@@ -44,7 +48,9 @@ __all__ = [
     "CollectorParseError",
     "CollectorRegistry",
     "CollectorStatus",
+    "FeedCollector",
     "GreenhouseCollector",
+    "GupyCollector",
     "LeverCollector",
     "RecruiteeCollector",
     "RemoteType",

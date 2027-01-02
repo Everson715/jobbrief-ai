@@ -1,0 +1,26 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "LatAm Engineering Feed",
+  "home_page_url": "https://latamjobs.dev",
+  "items": [
+    {
+      "id": "jf-301",
+      "url": "https://latamjobs.dev/roles/jf-301",
+      "title": "Senior Frontend Engineer (Remote)",
+      "content_html": "<p>Craft accessible Next.js and TypeScript interfaces.</p>",
+      "date_published": "2026-12-16T10:00:00Z",
+      "tags": ["Frontend"],
+      "authors": [
+        {
+          "name": "Andes Tech"
+        }
+      ]
+    },
+    {
+      "url": "https://latamjobs.dev/roles/jf-302",
+      "title": "Data Scientist",
+      "content_text": "Build churn prediction models in Python.",
+      "date_modified": "2026-12-16T14:00:00Z"
+    }
+  ]
+}

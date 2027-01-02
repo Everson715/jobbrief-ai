@@ -242,12 +242,16 @@ class BaseJobCollector(ABC):
 
         return resp.status_code, payload
 
+    async def fetch_payload(self, url: str) -> tuple[int, Any]:
+        """Fetch raw payload for a board; defaults to JSON for ATS API collectors."""
+        return await self.fetch_json(url)
+
     async def collect(self, board: BoardConfig) -> CollectionResult:
         """Collect all jobs from a board, mapping HTTP/SSRF/parse errors cleanly."""
         started = time.monotonic()
         try:
             api_url = self.build_board_api_url(board)
-            status_code, payload = await self.fetch_json(api_url)
+            status_code, payload = await self.fetch_payload(api_url)
             jobs = self.parse_jobs(payload, board)
             duration_ms = int((time.monotonic() - started) * 1000)
             return CollectionResult(

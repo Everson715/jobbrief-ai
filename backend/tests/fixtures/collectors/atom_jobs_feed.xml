@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>NorteLabs Careers</title>
+  <id>https://nortelabs.dev/jobs.atom</id>
+  <updated>2026-12-16T12:00:00Z</updated>
+  <entry>
+    <title>Principal Distributed Systems Engineer (Remote)</title>
+    <id>atom-201</id>
+    <link rel="alternate" href="https://nortelabs.dev/careers/atom-201" />
+    <published>2026-12-15T18:00:00Z</published>
+    <category term="Core Infrastructure" />
+    <author><name>NorteLabs</name></author>
+    <content type="html">&lt;p&gt;Design Raft consensus and storage engines.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Junior QA Engineer (On-site)</title>
+    <id>atom-202</id>
+    <link href="https://nortelabs.dev/careers/atom-202" />
+    <updated>2026-12-16T08:00:00Z</updated>
+    <summary>Write integration tests for web APIs.</summary>
+  </entry>
+</feed>
