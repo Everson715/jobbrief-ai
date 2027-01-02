@@ -1,0 +1,51 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "ashby-9001",
+      "title": "Principal AI Systems Engineer",
+      "department": "AI Core",
+      "team": "Inference",
+      "employmentType": "FullTime",
+      "location": "San Francisco, CA / Remote",
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "isListed": true,
+      "publishedAt": "2026-12-12T16:00:00.000Z",
+      "jobUrl": "https://jobs.ashbyhq.com/vectorlabs/ashby-9001",
+      "applyUrl": "https://jobs.ashbyhq.com/vectorlabs/ashby-9001/application",
+      "descriptionHtml": "<p>Architect low-latency LLM evaluation pipelines.</p>",
+      "compensation": {
+        "compensationTierSummary": "$210K – $250K",
+        "summaryComponents": [
+          {
+            "compensationType": "Salary",
+            "currencyCode": "USD",
+            "interval": "1 YEAR",
+            "minValue": 210000,
+            "maxValue": 250000
+          }
+        ]
+      }
+    },
+    {
+      "id": "ashby-9002",
+      "title": "Junior Frontend Engineer",
+      "team": "Web Experience",
+      "location": "New York, NY",
+      "workplaceType": "OnSite",
+      "isListed": true,
+      "publishedAt": "2026-12-13T12:00:00Z",
+      "jobUrl": "https://jobs.ashbyhq.com/vectorlabs/ashby-9002",
+      "descriptionPlain": "Build accessible React interfaces in TypeScript."
+    },
+    {
+      "id": "ashby-9003",
+      "title": "Confidential Executive Role",
+      "location": "Remote",
+      "isListed": false,
+      "jobUrl": "https://jobs.ashbyhq.com/vectorlabs/ashby-9003",
+      "descriptionPlain": "Should never be returned when isListed is false."
+    }
+  ]
+}

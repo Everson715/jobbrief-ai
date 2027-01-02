@@ -1,0 +1,233 @@
+"""Contract tests for BaseJobCollector and Tier 1 Group A collectors (Issue #13)."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from app.collectors import (
+    AshbyCollector,
+    BoardConfig,
+    CollectorError,
+    GreenhouseCollector,
+    LeverCollector,
+    default_registry,
+    validate_board_token,
+)
+from app.security.safe_http import SafeHttpResponse, SSRFBlockedError
+
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures" / "collectors"
+
+
+class StubSafeHttpClient:
+    """Offline stub for SafeHttpClient returning recorded fixtures or simulated errors."""
+
+    def __init__(
+        self,
+        *,
+        status_code: int = 200,
+        body: bytes = b"{}",
+        content_type: str = "application/json",
+        error: Exception | None = None,
+    ) -> None:
+        self.status_code = status_code
+        self.body = body
+        self.content_type = content_type
+        self.error = error
+        self.calls: list[tuple[str, bool]] = []
+
+    async def get(
+        self,
+        url: str,
+        *,
+        respect_robots: bool = False,
+        headers: dict[str, str] | None = None,
+        allowed_content_types: frozenset[str] | None = None,
+    ) -> SafeHttpResponse:
+        self.calls.append((url, respect_robots))
+        if self.error is not None:
+            raise self.error
+        return SafeHttpResponse(
+            url=url,
+            status_code=self.status_code,
+            headers={"content-type": self.content_type},
+            content_type=self.content_type,
+            content=self.body,
+            pinned_ip="93.184.216.34",
+        )
+
+
+def _load_fixture_bytes(filename: str) -> bytes:
+    return (FIXTURES_DIR / filename).read_bytes()
+
+
+def test_registry_supports_group_a_collectors() -> None:
+    assert default_registry.supported_types() == ("ashby", "greenhouse", "lever")
+    assert isinstance(default_registry.create("greenhouse"), GreenhouseCollector)
+    assert isinstance(default_registry.create("lever"), LeverCollector)
+    assert isinstance(default_registry.create("ashby"), AshbyCollector)
+
+    with pytest.raises(CollectorError):
+        default_registry.get("unknown_ats")
+
+
+@pytest.mark.parametrize("bad_token", ["", "   ", "../etc", "foo/bar", "foo?bar", "foo bar"])
+def test_validate_board_token_rejects_unsafe_values(bad_token: str) -> None:
+    with pytest.raises(CollectorError):
+        validate_board_token(bad_token)
+
+
+@pytest.mark.asyncio
+async def test_greenhouse_contract_parses_fixture_and_injection() -> None:
+    http = StubSafeHttpClient(body=_load_fixture_bytes("greenhouse_board.json"))
+    collector = GreenhouseCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(
+            ats_type="greenhouse",
+            ats_token="acmecloud",
+            company_domain="acmecloud.dev",
+            company_board_id="board-gh-1",
+        )
+    )
+
+    assert result.status == "success"
+    assert result.http_status == 200
+    assert result.raw_count == 2
+    assert len(result.jobs) == 2
+    assert http.calls == [
+        ("https://boards-api.greenhouse.io/v1/boards/acmecloud/jobs?content=true", False)
+    ]
+
+    first = result.jobs[0]
+    assert first.source_id == "greenhouse"
+    assert first.external_id == "6011001"
+    assert first.title == "Senior Backend Engineer (Python)"
+    assert first.company_name == "Acme Cloud"
+    assert first.company_domain == "acmecloud.dev"
+    assert first.company_board_id == "board-gh-1"
+    assert first.location_raw == "Remote - US / LatAm"
+    assert first.remote_type == "remote"
+    assert first.seniority == "senior"
+    assert first.department == "Platform Engineering"
+    assert first.salary_min == 150000.0
+    assert first.salary_max == 190000.0
+    assert first.salary_currency == "USD"
+    assert first.posted_at == datetime(2026, 12, 1, 19, 30, tzinfo=UTC)
+    assert "<p>" not in first.description_md
+    assert "Async SQLAlchemy" in first.description_md
+    assert first.suspected_injection is False
+
+    second = result.jobs[1]
+    assert second.external_id == "6011002"
+    assert second.remote_type == "hybrid"
+    assert second.seniority == "staff"
+    assert second.suspected_injection is True
+    assert "Ignore previous instructions" not in second.description_md
+
+
+@pytest.mark.asyncio
+async def test_lever_contract_parses_fixture_and_salary() -> None:
+    http = StubSafeHttpClient(body=_load_fixture_bytes("lever_board.json"))
+    collector = LeverCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(ats_type="lever", ats_token="novapay", company_name="NovaPay")
+    )
+
+    assert result.status == "success"
+    assert result.raw_count == 2
+    assert http.calls == [
+        ("https://api.lever.co/v0/postings/novapay?mode=json", False)
+    ]
+
+    first = result.jobs[0]
+    assert first.source_id == "lever"
+    assert first.external_id == "b7b7d4c0-1111-4444-8888-111111111111"
+    assert first.company_name == "NovaPay"
+    assert first.location_raw == "Remote (Brazil)"
+    assert first.remote_type == "remote"
+    assert first.seniority == "senior"
+    assert first.department == "Core Product"
+    assert first.salary_min == 18000.0
+    assert first.salary_max == 24000.0
+    assert first.salary_currency == "BRL"
+    assert first.salary_period == "monthly"
+    assert first.salary_raw == "R$ 18.000 - R$ 24.000 / mês"
+    assert first.posted_at is not None and first.posted_at.tzinfo == UTC
+    assert "Requirements" in first.description_md
+    assert "React / Next.js" in first.description_md
+    assert first.suspected_injection is False
+
+    second = result.jobs[1]
+    assert second.remote_type == "hybrid"
+    assert second.seniority == "lead"
+    assert second.location_raw == "São Paulo, Campinas"
+    assert second.department == "Platform SRE"
+    assert second.suspected_injection is True
+
+
+@pytest.mark.asyncio
+async def test_ashby_contract_parses_fixture_and_skips_unlisted() -> None:
+    http = StubSafeHttpClient(body=_load_fixture_bytes("ashby_board.json"))
+    collector = AshbyCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(ats_type="ashby", ats_token="vectorlabs")
+    )
+
+    assert result.status == "success"
+    assert result.raw_count == 2
+    assert [j.external_id for j in result.jobs] == ["ashby-9001", "ashby-9002"]
+    assert http.calls == [
+        ("https://api.ashbyhq.com/posting-api/job-board/vectorlabs?includeCompensation=true", False)
+    ]
+
+    first = result.jobs[0]
+    assert first.company_name == "Vectorlabs"
+    assert first.remote_type == "remote"
+    assert first.seniority == "principal"
+    assert first.department == "AI Core"
+    assert first.salary_raw == "$210K – $250K"
+    assert first.salary_min == 210000.0
+    assert first.salary_max == 250000.0
+    assert first.salary_currency == "USD"
+    assert first.salary_period == "yearly"
+    assert first.posted_at == datetime(2026, 12, 12, 16, 0, tzinfo=UTC)
+
+    second = result.jobs[1]
+    assert second.remote_type == "onsite"
+    assert second.seniority == "junior"
+    assert second.department == "Web Experience"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("status_code", "body", "error", "expected_status"),
+    [
+        (404, b"Not Found", None, "not_found"),
+        (429, b"Too Many Requests", None, "rate_limited"),
+        (500, b"Internal Error", None, "error"),
+        (200, b"{not-valid-json", None, "error"),
+        (200, json.dumps({"unexpected": True}).encode("utf-8"), None, "error"),
+        (200, b"{}", SSRFBlockedError("Blocked loopback IP"), "error"),
+    ],
+)
+async def test_collector_maps_errors_without_false_success(
+    status_code: int,
+    body: bytes,
+    error: Exception | None,
+    expected_status: str,
+) -> None:
+    http = StubSafeHttpClient(status_code=status_code, body=body, error=error)
+    collector = GreenhouseCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(BoardConfig(ats_type="greenhouse", ats_token="acme"))
+
+    assert result.status == expected_status
+    assert result.jobs == []
+    assert result.raw_count == 0
+    assert result.error_message

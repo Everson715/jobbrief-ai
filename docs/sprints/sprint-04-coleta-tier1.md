@@ -1,6 +1,6 @@
 # Sprint 4 — Coleta Tier 1, Catálogo Multi-Board & Integridade
 
-- **Status:** Planejada
+- **Status:** Em andamento
 - **Fases Cobertas:** Fase 2 (Coleta Tier 1 & Catálogo Multi-Board)
 - **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
 
@@ -29,7 +29,7 @@ Habilitar a coleta automatizada em lote (`SearchRun` P1) sobre conectores estrut
 ## O que foi feito
 > *A preencher conforme as issues desta sprint forem executadas.*
 
-- [ ] `#13` — `BaseJobCollector` + Grupo A (Greenhouse, Lever, Ashby) + Contract Tests
+- [x] `#13` — `BaseJobCollector` + Grupo A (Greenhouse, Lever, Ashby) + Contract Tests (`backend/app/collectors/base.py`, `greenhouse.py`, `lever.py`, `ashby.py`, `backend/tests/fixtures/collectors/`, `backend/tests/test_collectors_contracts.py` com 16 contract tests offline + `backend/scripts/smoke_collectors.py`; `201 passed` no `pytest`)
 - [ ] `#22` — Grupo B (Workable, SmartRecruiters, Recruitee) + Contract Tests
 - [ ] `#23` — Grupo C (Gupy público + RSS/Atom/JSON) + Contract Tests
 - [ ] `#24` — Dedup 2 níveis (`run_jobs`) + Ciclo de Vida (`missed_runs_count`)
