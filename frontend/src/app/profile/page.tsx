@@ -14,15 +14,19 @@ import type {
   WorkMode,
 } from "@/lib/types";
 
-const SENIORITIES: SeniorityLevel[] = [
-  "junior",
-  "mid",
-  "senior",
-  "staff",
-  "lead",
-  "principal",
+const SENIORITIES: { value: SeniorityLevel; label: string }[] = [
+  { value: "junior", label: "Júnior" },
+  { value: "mid", label: "Pleno" },
+  { value: "senior", label: "Sênior" },
+  { value: "staff", label: "Staff" },
+  { value: "lead", label: "Tech Lead" },
+  { value: "principal", label: "Principal" },
 ];
-const WORK_MODES: WorkMode[] = ["remote", "hybrid", "onsite"];
+const WORK_MODES: { value: WorkMode; label: string }[] = [
+  { value: "remote", label: "Remoto" },
+  { value: "hybrid", label: "Híbrido" },
+  { value: "onsite", label: "Presencial" },
+];
 const CONTRACT_TYPES: ContractType[] = ["CLT", "PJ", "Contractor", "Full-Time"];
 const CURRENCIES = ["BRL", "USD", "EUR", "GBP"];
 
@@ -40,10 +44,10 @@ function joinCsv(items: string[] | undefined): string {
 function PrivacyBanner({ mode }: { mode: PrivacyMode }) {
   if (mode === "ollama_local") {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-        <Laptop className="h-5 w-5 shrink-0 text-emerald-600" />
+      <div className="flex items-center gap-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+        <Laptop className="h-5 w-5 shrink-0 text-emerald-700" />
         <div>
-          <span className="font-semibold">Ollama Local — 100% na sua máquina.</span>{" "}
+          <span className="font-semibold">Ollama local — 100% na sua máquina.</span>{" "}
           Nenhuma informação do perfil ou currículo sai do seu ambiente local.
         </div>
       </div>
@@ -51,14 +55,14 @@ function PrivacyBanner({ mode }: { mode: PrivacyMode }) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-950">
-      <Cloud className="h-5 w-5 shrink-0 text-indigo-600" />
+    <div className="flex items-center gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-zinc-900">
+      <Cloud className="h-5 w-5 shrink-0 text-[var(--accent)]" />
       <div>
         <span className="font-semibold">
-          Cloud — apenas Perfil Estruturado
+          Nuvem — apenas perfil estruturado:
         </span>{" "}
-        (<code className="rounded bg-indigo-100 px-1 py-0.5 text-xs">raw_resume_text</code>{" "}
-        nunca enviado para matching ou briefing).
+        seu currículo completo fica salvo apenas localmente e nunca é enviado nas
+        avaliações de vagas ou briefings.
       </div>
     </div>
   );
@@ -125,7 +129,7 @@ export default function ProfilePage() {
     mutationFn: upsertProfile,
     onSuccess: (updated: ProfileResponse) => {
       queryClient.setQueryData(["profile"], updated);
-      setSavedNotice(`Perfil salvo com sucesso (v${updated.version}).`);
+      setSavedNotice(`Perfil salvo com sucesso (versão ${updated.version}).`);
     },
   });
 
@@ -178,7 +182,7 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-zinc-600">
         Carregando perfil...
       </div>
     );
@@ -186,7 +190,7 @@ export default function ProfilePage() {
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+      <div className="rounded-lg border border-rose-300 bg-rose-50 p-6 text-sm text-rose-900">
         Erro ao conectar com a API local:{" "}
         {error instanceof ApiError ? error.detail : "verifique se o backend está ativo."}
       </div>
@@ -197,20 +201,20 @@ export default function ProfilePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <UserCircle className="h-7 w-7 text-indigo-600" />
+          <UserCircle className="h-7 w-7 text-[var(--accent)]" />
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Meu Perfil & Privacidade
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-950">
+              Meu perfil e privacidade
             </h1>
-            <p className="text-sm text-slate-600">
-              Alterações incrementam a versão do perfil e sinalizam avaliações
-              antigas para reavaliação.
+            <p className="text-sm text-zinc-600">
+              Salvar alterações cria uma nova versão do perfil e sinaliza vagas
+              anteriores para reavaliação.
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
-          <Shield className="h-3.5 w-3.5 text-indigo-300" />
-          {profile ? `profile_version: v${profile.version}` : "Novo perfil (v1)"}
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-zinc-900 px-3 py-1 font-mono text-xs font-semibold text-white">
+          <Shield className="h-3.5 w-3.5 text-emerald-300" />
+          {profile ? `Perfil v${profile.version}` : "Novo perfil (v1)"}
         </span>
       </div>
 
@@ -218,295 +222,382 @@ export default function ProfilePage() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="space-y-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Nome (uso local)
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Seu nome"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
+        <fieldset className="space-y-4">
+          <legend className="text-xs font-bold tracking-wide text-zinc-700 uppercase">
+            Identificação e experiência
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="profile-name"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Nome (uso local)
+              </label>
+              <input
+                id="profile-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Seu nome"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Senioridade
-            </label>
-            <select
-              value={seniority}
-              onChange={(e) => setSeniority(e.target.value as SeniorityLevel)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            >
-              {SENIORITIES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div>
+              <label
+                htmlFor="profile-seniority"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Senioridade
+              </label>
+              <select
+                id="profile-seniority"
+                value={seniority}
+                onChange={(e) => setSeniority(e.target.value as SeniorityLevel)}
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-zinc-900"
+              >
+                {SENIORITIES.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Anos de experiência
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={yearsExperience}
-              onChange={(e) => setYearsExperience(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
+            <div>
+              <label
+                htmlFor="profile-years"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Anos de experiência
+              </label>
+              <input
+                id="profile-years"
+                type="number"
+                min={0}
+                value={yearsExperience}
+                onChange={(e) => setYearsExperience(Number(e.target.value))}
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
           </div>
-        </div>
+        </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Moeda preferida
-            </label>
-            <select
-              value={preferredCurrency}
-              onChange={(e) => setPreferredCurrency(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
+        <fieldset className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
+          <legend className="text-xs font-bold tracking-wide text-zinc-700 uppercase">
+            Remuneração e modalidade
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="profile-currency"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Moeda preferida
+              </label>
+              <select
+                id="profile-currency"
+                value={preferredCurrency}
+                onChange={(e) => setPreferredCurrency(e.target.value)}
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-zinc-900"
+              >
+                {CURRENCIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Salário mínimo
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={minSalary}
-              onChange={(e) => setMinSalary(e.target.value)}
-              placeholder="Ex: 12000"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
+            <div>
+              <label
+                htmlFor="profile-min-salary"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Salário mínimo (anual)
+              </label>
+              <input
+                id="profile-min-salary"
+                type="number"
+                min={0}
+                value={minSalary}
+                onChange={(e) => setMinSalary(e.target.value)}
+                placeholder="Ex: 144000"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Salário ideal
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={idealSalary}
-              onChange={(e) => setIdealSalary(e.target.value)}
-              placeholder="Ex: 18000"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <span className="mb-2 block text-sm font-medium text-slate-700">
-              Modelos de trabalho
-            </span>
-            <div className="flex flex-wrap gap-3">
-              {WORK_MODES.map((mode) => (
-                <label key={mode} className="flex items-center gap-1.5 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={workModes.includes(mode)}
-                    onChange={() => toggleWorkMode(mode)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                  />
-                  {mode}
-                </label>
-              ))}
+            <div>
+              <label
+                htmlFor="profile-ideal-salary"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Salário ideal (anual)
+              </label>
+              <input
+                id="profile-ideal-salary"
+                type="number"
+                min={0}
+                value={idealSalary}
+                onChange={(e) => setIdealSalary(e.target.value)}
+                placeholder="Ex: 216000"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
             </div>
           </div>
 
-          <div>
-            <span className="mb-2 block text-sm font-medium text-slate-700">
-              Tipos de contrato
-            </span>
-            <div className="flex flex-wrap gap-3">
-              {CONTRACT_TYPES.map((ct) => (
-                <label key={ct} className="flex items-center gap-1.5 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={contractTypes.includes(ct)}
-                    onChange={() => toggleContractType(ct)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                  />
-                  {ct}
-                </label>
-              ))}
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <span className="mb-2 block text-sm font-medium text-zinc-800">
+                Modelos de trabalho
+              </span>
+              <div className="flex flex-wrap gap-4">
+                {WORK_MODES.map((mode) => (
+                  <label
+                    key={mode.value}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm text-zinc-800"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={workModes.includes(mode.value)}
+                      onChange={() => toggleWorkMode(mode.value)}
+                      className="h-4 w-4 rounded border-zinc-400 accent-[var(--accent)]"
+                    />
+                    {mode.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="mb-2 block text-sm font-medium text-zinc-800">
+                Tipos de contrato
+              </span>
+              <div className="flex flex-wrap gap-4">
+                {CONTRACT_TYPES.map((ct) => (
+                  <label
+                    key={ct}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm text-zinc-800"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={contractTypes.includes(ct)}
+                      onChange={() => toggleContractType(ct)}
+                      className="h-4 w-4 rounded border-zinc-400 accent-[var(--accent)]"
+                    />
+                    {ct}
+                  </label>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Cargos-alvo (separados por vírgula)
-            </label>
-            <input
-              type="text"
-              value={targetRoles}
-              onChange={(e) => setTargetRoles(e.target.value)}
-              placeholder="Backend Engineer, Staff Engineer"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
+        <fieldset className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
+          <legend className="text-xs font-bold tracking-wide text-zinc-700 uppercase">
+            Cargos e competências
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="profile-target-roles"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Cargos-alvo (separados por vírgula)
+              </label>
+              <input
+                id="profile-target-roles"
+                type="text"
+                value={targetRoles}
+                onChange={(e) => setTargetRoles(e.target.value)}
+                placeholder="Backend Engineer, Staff Engineer"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-timezones"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Fusos horários ou regiões
+              </label>
+              <input
+                id="profile-timezones"
+                type="text"
+                value={timezones}
+                onChange={(e) => setTimezones(e.target.value)}
+                placeholder="UTC-3, Américas, Global"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-core-skills"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Competências principais
+              </label>
+              <input
+                id="profile-core-skills"
+                type="text"
+                value={coreSkills}
+                onChange={(e) => setCoreSkills(e.target.value)}
+                placeholder="Python, FastAPI, SQLite, PostgreSQL"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-secondary-skills"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Competências secundárias
+              </label>
+              <input
+                id="profile-secondary-skills"
+                type="text"
+                value={secondarySkills}
+                onChange={(e) => setSecondarySkills(e.target.value)}
+                placeholder="Docker, Redis, TypeScript"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-learning"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Interesses de aprendizado
+              </label>
+              <input
+                id="profile-learning"
+                type="text"
+                value={learningInterests}
+                onChange={(e) => setLearningInterests(e.target.value)}
+                placeholder="Rust, OpenTelemetry"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-languages"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Idiomas
+              </label>
+              <input
+                id="profile-languages"
+                type="text"
+                value={languages}
+                onChange={(e) => setLanguages(e.target.value)}
+                placeholder="Português (nativo), Inglês (avançado)"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
+          <legend className="text-xs font-bold tracking-wide text-zinc-700 uppercase">
+            Exclusões e privacidade
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="profile-blocked"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Empresas bloqueadas
+              </label>
+              <input
+                id="profile-blocked"
+                type="text"
+                value={blockedCompanies}
+                onChange={(e) => setBlockedCompanies(e.target.value)}
+                placeholder="Empresa X"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-deal-breakers"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Termos eliminatórios
+              </label>
+              <input
+                id="profile-deal-breakers"
+                type="text"
+                value={dealBreakerTerms}
+                onChange={(e) => setDealBreakerTerms(e.target.value)}
+                placeholder="100% presencial, banco de horas"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-excluded-stacks"
+                className="mb-1 block text-sm font-medium text-zinc-800"
+              >
+                Tecnologias excluídas
+              </label>
+              <input
+                id="profile-excluded-stacks"
+                type="text"
+                value={excludedStacks}
+                onChange={(e) => setExcludedStacks(e.target.value)}
+                placeholder="PHP, COBOL"
+                className="min-h-10 w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Timezones / Regiões
-            </label>
+          <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm text-zinc-800">
             <input
-              type="text"
-              value={timezones}
-              onChange={(e) => setTimezones(e.target.value)}
-              placeholder="UTC-3, Americas, Global"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              type="checkbox"
+              checked={redactPiiForCloud}
+              onChange={(e) => setRedactPiiForCloud(e.target.checked)}
+              className="h-4 w-4 rounded border-zinc-400 accent-[var(--accent)]"
             />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Skills principais (Core)
-            </label>
-            <input
-              type="text"
-              value={coreSkills}
-              onChange={(e) => setCoreSkills(e.target.value)}
-              placeholder="Python, FastAPI, SQLite, PostgreSQL"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Skills secundárias
-            </label>
-            <input
-              type="text"
-              value={secondarySkills}
-              onChange={(e) => setSecondarySkills(e.target.value)}
-              placeholder="Docker, Redis, TypeScript"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Interesses de aprendizado
-            </label>
-            <input
-              type="text"
-              value={learningInterests}
-              onChange={(e) => setLearningInterests(e.target.value)}
-              placeholder="Rust, OpenTelemetry"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Idiomas
-            </label>
-            <input
-              type="text"
-              value={languages}
-              onChange={(e) => setLanguages(e.target.value)}
-              placeholder="Português (nativo), Inglês (avançado)"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-3">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Empresas bloqueadas
-            </label>
-            <input
-              type="text"
-              value={blockedCompanies}
-              onChange={(e) => setBlockedCompanies(e.target.value)}
-              placeholder="Empresa X"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Deal-breakers
-            </label>
-            <input
-              type="text"
-              value={dealBreakerTerms}
-              onChange={(e) => setDealBreakerTerms(e.target.value)}
-              placeholder="100% presencial, banco de horas"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Stacks excluídas
-            </label>
-            <input
-              type="text"
-              value={excludedStacks}
-              onChange={(e) => setExcludedStacks(e.target.value)}
-              placeholder="PHP, COBOL"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input
-            type="checkbox"
-            checked={redactPiiForCloud}
-            onChange={(e) => setRedactPiiForCloud(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-          />
-          Exigir pré-redação de PII antes de enviar texto de currículo para LLM em nuvem
-        </label>
+            Exigir remoção prévia de dados pessoais antes de enviar currículo para
+            modelo em nuvem
+          </label>
+        </fieldset>
 
         {savedNotice && (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="flex items-center gap-2 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
             {savedNotice}
           </div>
         )}
 
         {saveMutation.isError && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-900">
             {saveMutation.error instanceof ApiError
               ? saveMutation.error.detail
               : "Erro ao salvar perfil."}
           </div>
         )}
 
-        <div className="flex justify-end">
+        <div className="flex justify-end border-t border-[var(--border-subtle)] pt-4">
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
-            {saveMutation.isPending ? "Salvando..." : "Salvar Perfil"}
+            {saveMutation.isPending ? "Salvando..." : "Salvar perfil"}
           </button>
         </div>
       </form>

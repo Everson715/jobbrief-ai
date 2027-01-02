@@ -13,20 +13,23 @@ export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 font-semibold text-slate-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
+    <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+        <Link
+          href="/"
+          className="flex min-h-10 items-center gap-2.5 font-semibold text-zinc-900"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] font-mono text-xs font-bold text-white">
             JB
           </span>
-          <span>JobBrief AI</span>
-          <span className="hidden items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 sm:inline-flex">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+          <span className="tracking-tight">JobBrief AI</span>
+          <span className="hidden items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-zinc-700 sm:inline-flex">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
             Local-first
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1">
+        <nav aria-label="Navegação principal" className="flex items-center gap-1">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const isActive =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -34,14 +37,15 @@ export function Navbar() {
               <Link
                 key={href}
                 href={href}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                aria-current={isActive ? "page" : undefined}
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "text-zinc-700 hover:bg-[var(--bg-subtle)] hover:text-zinc-950"
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {label}
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{label}</span>
               </Link>
             );
           })}

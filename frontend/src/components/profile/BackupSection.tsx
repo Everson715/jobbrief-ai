@@ -26,28 +26,23 @@ export function BackupSection() {
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
       <div className="mb-4 flex items-center gap-2">
-        <Download className="h-5 w-5 text-indigo-600" />
-        <h2 className="text-lg font-semibold text-slate-900">
-          Backup Local (/api/v1/export)
-        </h2>
+        <Download className="h-5 w-5 text-[var(--accent)]" />
+        <h2 className="text-lg font-semibold text-zinc-950">Backup local</h2>
       </div>
 
-      <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+      <div className="mb-4 flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
         <p>
-          <strong>Atenção:</strong> o backup exportado contém dados pessoais (
-          <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">
-            raw_resume_text
-          </code>
-          , perfil, notas) <strong>SEM criptografia</strong>. Armazene em local
+          <strong>Atenção:</strong> o backup exportado inclui currículo, perfil e
+          notas pessoais <strong>sem criptografia</strong>. Guarde em local
           seguro.
         </p>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <div className="mb-4 rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-900">
           {error}
         </div>
       )}
@@ -57,24 +52,24 @@ export function BackupSection() {
           type="button"
           onClick={() => handleExport("json")}
           disabled={downloading !== null}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-[var(--bg-subtle)] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <FileJson className="h-4 w-4 text-indigo-600" />
+          <FileJson className="h-4 w-4 text-[var(--accent)]" />
           {downloading === "json"
             ? "Exportando JSON..."
-            : "Exportar Bundle JSON (.json)"}
+            : "Exportar JSON (.json)"}
         </button>
 
         <button
           type="button"
           onClick={() => handleExport("sqlite")}
           disabled={downloading !== null}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-[var(--bg-subtle)] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <Database className="h-4 w-4 text-emerald-600" />
+          <Database className="h-4 w-4 text-emerald-700" />
           {downloading === "sqlite"
-            ? "Exportando SQLite..."
-            : "Exportar Snapshot SQLite (.db)"}
+            ? "Exportando banco..."
+            : "Exportar banco SQLite (.db)"}
         </button>
       </div>
     </section>

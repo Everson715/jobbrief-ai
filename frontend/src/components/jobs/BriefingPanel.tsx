@@ -22,30 +22,65 @@ interface BriefingPanelProps {
   briefing: CompanyBriefingResponse | null;
 }
 
+const SECTION_LABELS: Record<string, string> = {
+  overview: "Visão geral",
+  business_model: "Modelo de negócio",
+  revenue_model: "Modelo de receita",
+  funding: "Investimentos e estágio",
+  headcount: "Tamanho da equipe",
+  remote_policy: "Política de trabalho remoto",
+  engineering_culture: "Cultura de engenharia",
+  culture: "Cultura",
+  tech_stack: "Stack tecnológica",
+  recent_news: "Notícias recentes",
+  risks: "Riscos e pontos de atenção",
+};
+
+function formatSSEEventLabel(ev: SSEEventMessage): string {
+  const stage = typeof ev.data.stage === "string" ? ev.data.stage : null;
+  if (ev.event === "stage_changed" && stage) {
+    return `Etapa: ${stage}`;
+  }
+  if (ev.event === "stream_closed") {
+    const status = typeof ev.data.status === "string" ? ev.data.status : "concluído";
+    return `Fluxo finalizado (${status})`;
+  }
+  return ev.event;
+}
+
 function ConfidenceBadge({ level }: { level: string }) {
   const normalized = level.toLowerCase();
   const cls =
     normalized === "high"
-      ? "bg-emerald-100 text-emerald-800"
+      ? "border-emerald-300 bg-emerald-50 text-emerald-900"
       : normalized === "medium"
-        ? "bg-amber-100 text-amber-800"
-        : "bg-rose-100 text-rose-800";
+        ? "border-amber-300 bg-amber-100 text-amber-950"
+        : "border-rose-300 bg-rose-50 text-rose-900";
+
+  const label =
+    normalized === "high"
+      ? "alta"
+      : normalized === "medium"
+        ? "média"
+        : normalized === "low"
+          ? "baixa"
+          : level;
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${cls}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase ${cls}`}
     >
-      confiança: {level}
+      confiança: {label}
     </span>
   );
 }
 
 function renderSectionValue(value: unknown) {
   if (typeof value === "string") {
-    return <p className="text-sm whitespace-pre-wrap text-slate-700">{value}</p>;
+    return <p className="text-sm whitespace-pre-wrap text-zinc-800">{value}</p>;
   }
   if (!value || typeof value !== "object") {
-    return <p className="text-sm text-slate-500">—</p>;
+    return <p className="text-sm text-zinc-600">—</p>;
   }
 
   const obj = value as Record<string, unknown>;
@@ -64,10 +99,12 @@ function renderSectionValue(value: unknown) {
     <div className="space-y-2">
       {confidence && <ConfidenceBadge level={confidence} />}
       {summary && (
-        <p className="text-sm whitespace-pre-wrap text-slate-700">{summary}</p>
+        <p className="text-sm leading-relaxed whitespace-pre-wrap text-zinc-800">
+          {summary}
+        </p>
       )}
       {claims && claims.length > 0 && (
-        <ul className="space-y-1.5 text-xs text-slate-700">
+        <ul className="space-y-1.5 text-xs text-zinc-800">
           {claims.map((claim, idx) => {
             if (typeof claim === "string") {
               return <li key={idx}>• {claim}</li>;
@@ -87,14 +124,17 @@ function renderSectionValue(value: unknown) {
                     ? c.url
                     : null;
               return (
-                <li key={idx} className="rounded bg-slate-50 p-2">
+                <li
+                  key={idx}
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5"
+                >
                   <span>{claimText}</span>
                   {sourceUrl && (
                     <a
                       href={sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="ml-2 inline-flex items-center gap-0.5 font-medium text-indigo-600 hover:underline"
+                      className="ml-2 inline-flex items-center gap-0.5 font-medium text-[var(--accent)] hover:underline"
                     >
                       fonte <ExternalLink className="h-3 w-3" />
                     </a>
@@ -116,7 +156,7 @@ function renderSectionValue(value: unknown) {
                   href={cit}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 hover:underline"
+                  className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent)] hover:underline"
                 >
                   Citação {idx + 1} <ExternalLink className="h-3 w-3" />
                 </a>
@@ -134,7 +174,7 @@ function renderSectionValue(value: unknown) {
                     href={u}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 hover:underline"
+                    className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent)] hover:underline"
                   >
                     {label} <ExternalLink className="h-3 w-3" />
                   </a>
@@ -146,7 +186,7 @@ function renderSectionValue(value: unknown) {
         </div>
       )}
       {!summary && !claims && !citations && (
-        <pre className="overflow-x-auto rounded bg-slate-50 p-2 text-xs text-slate-600">
+        <pre className="overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 text-xs text-zinc-700">
           {JSON.stringify(obj, null, 2)}
         </pre>
       )}
@@ -163,11 +203,13 @@ export function BriefingPanel({
   const queryClient = useQueryClient();
   const [refreshTaskId, setRefreshTaskId] = useState<string | null>(null);
   const [sseEvents, setSseEvents] = useState<SSEEventMessage[]>([]);
+  const [sseError, setSseError] = useState<string | null>(null);
 
   const refreshMutation = useMutation({
     mutationFn: () => refreshCompanyBriefing(companyId),
     onSuccess: (task) => {
       setSseEvents([]);
+      setSseError(null);
       setRefreshTaskId(task.id);
     },
   });
@@ -180,7 +222,10 @@ export function BriefingPanel({
         setRefreshTaskId(null);
         queryClient.invalidateQueries({ queryKey: ["job", jobId] });
       },
-      onError: () => setRefreshTaskId(null),
+      onError: () => {
+        setRefreshTaskId(null);
+        setSseError("Conexão de progresso interrompida. Recarregue para conferir.");
+      },
     });
     return () => unsubscribe();
   }, [refreshTaskId, jobId, queryClient]);
@@ -189,26 +234,26 @@ export function BriefingPanel({
   const sources = briefing?.verified_sources_json ?? [];
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="space-y-1">
+    <section className="space-y-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-bold text-slate-900">
+            <Building2 className="h-5 w-5 text-[var(--accent)]" />
+            <h2 className="text-lg font-bold text-zinc-950">
               Como a empresa funciona — {companyName}
             </h2>
           </div>
           {briefing && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-700">
               <BriefingStatusBadge status={briefing.briefing_status} />
-              <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 font-medium">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-0.5 font-medium">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
                 Citações verificadas: {briefing.verified_claims}/
                 {briefing.total_claims} (
                 {Math.round(briefing.citation_verification_rate * 100)}%)
               </span>
               {briefing.is_expired && (
-                <span className="rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-800">
+                <span className="rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 font-medium text-amber-950">
                   Expirado
                 </span>
               )}
@@ -220,56 +265,59 @@ export function BriefingPanel({
           type="button"
           onClick={() => refreshMutation.mutate()}
           disabled={refreshMutation.isPending || refreshTaskId !== null}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-[var(--bg-subtle)] disabled:opacity-50"
         >
-          {refreshTaskId ? (
+          {refreshTaskId || refreshMutation.isPending ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Gerando (SSE)...
+              Atualizando...
             </>
           ) : (
             <>
               <RefreshCw className="h-3.5 w-3.5" />
-              Atualizar Briefing
+              Atualizar briefing
             </>
           )}
         </button>
       </div>
 
       {refreshMutation.isError && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-900">
           {refreshMutation.error instanceof ApiError
             ? refreshMutation.error.detail
             : "Erro ao solicitar atualização do briefing."}
         </div>
       )}
 
+      {sseError && (
+        <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+          {sseError}
+        </div>
+      )}
+
       {sseEvents.length > 0 && (
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950">
-          <div className="mb-1 font-semibold">Progresso SSE:</div>
-          <ul className="space-y-1 font-mono">
+        <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--accent-soft)] p-3 text-xs text-zinc-900">
+          <div className="mb-1 font-semibold">Progresso da pesquisa:</div>
+          <ul className="space-y-1">
             {sseEvents.map((ev, idx) => (
-              <li key={idx}>
-                {ev.event}: {JSON.stringify(ev.data)}
-              </li>
+              <li key={idx}>• {formatSSEEventLabel(ev)}</li>
             ))}
           </ul>
         </div>
       )}
 
       {!briefing ? (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
+        <div className="rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] p-6 text-center text-sm text-zinc-700">
           Nenhum briefing gerado para esta empresa ainda. Clique em{" "}
-          <strong>Atualizar Briefing</strong> para enfileirar a pesquisa
-          verificada.
+          <strong>Atualizar briefing</strong> para iniciar a pesquisa verificada.
         </div>
       ) : (
         <div className="space-y-4">
           {briefing.briefing_status === "unreliable_low_evidence" && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <div className="flex items-start gap-2.5 rounded-md border border-rose-300 bg-rose-50 p-3.5 text-xs text-rose-950">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
               <div>
-                <strong>Atenção — Baixa Confiabilidade:</strong> menos de 60% das
+                <strong>Atenção — Baixa confiabilidade:</strong> menos de 60% das
                 afirmações passaram pela verificação de citações. Confira as
                 fontes brutas abaixo antes de tomar decisões.
               </div>
@@ -279,19 +327,19 @@ export function BriefingPanel({
           {sections.map(([sectionKey, sectionValue]) => (
             <div
               key={sectionKey}
-              className="space-y-2 rounded-lg border border-slate-200 p-4"
+              className="space-y-2 rounded-md border border-[var(--border-subtle)] p-4"
             >
-              <h3 className="text-xs font-bold tracking-wide text-slate-700 uppercase">
-                {sectionKey.replaceAll("_", " ")}
+              <h3 className="text-xs font-bold tracking-wide text-zinc-700 uppercase">
+                {SECTION_LABELS[sectionKey] ?? sectionKey.replaceAll("_", " ")}
               </h3>
               {renderSectionValue(sectionValue)}
             </div>
           ))}
 
           {sources.length > 0 && (
-            <div className="space-y-2 border-t border-slate-100 pt-3">
-              <h3 className="text-xs font-bold tracking-wide text-slate-600 uppercase">
-                Fontes Verificadas ({sources.length})
+            <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+              <h3 className="text-xs font-bold tracking-wide text-zinc-700 uppercase">
+                Fontes verificadas ({sources.length})
               </h3>
               <ul className="space-y-1 text-xs">
                 {sources.map((src, idx) => {
@@ -305,12 +353,12 @@ export function BriefingPanel({
                           href={url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                          className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
                         >
                           {title} <ExternalLink className="h-3 w-3" />
                         </a>
                       ) : (
-                        <span className="text-slate-600">{title}</span>
+                        <span className="text-zinc-700">{title}</span>
                       )}
                     </li>
                   );

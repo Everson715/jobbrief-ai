@@ -38,26 +38,25 @@ export function ResumeImportSection({ onResumeSaved }: ResumeImportSectionProps)
   const redactionEntries = result ? Object.entries(result.redactions) : [];
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
       <div className="mb-2 flex items-center gap-2">
-        <FileText className="h-5 w-5 text-indigo-600" />
-        <h2 className="text-lg font-semibold text-slate-900">
-          Importar CV com Pré-redação de PII
+        <FileText className="h-5 w-5 text-[var(--accent)]" />
+        <h2 className="text-lg font-semibold text-zinc-950">
+          Importar currículo com ocultação de dados pessoais
         </h2>
       </div>
-      <p className="mb-4 text-sm text-slate-600">
-        Cole seu currículo para gerar uma prévia com remoção heurística de e-mail,
-        telefone, CPF/CNPJ/RG, endereço e URLs pessoais antes de qualquer uso em
-        nuvem.
+      <p className="mb-4 text-sm text-zinc-600">
+        Cole seu currículo para gerar uma prévia sem e-mail, telefone,
+        documentos, endereço e links pessoais antes de qualquer uso em nuvem.
       </p>
 
       <div className="space-y-4">
         <div>
           <label
             htmlFor="raw-resume-input"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-sm font-medium text-zinc-800"
           >
-            Texto bruto do currículo
+            Texto original do currículo
           </label>
           <textarea
             id="raw-resume-input"
@@ -65,18 +64,18 @@ export function ResumeImportSection({ onResumeSaved }: ResumeImportSectionProps)
             value={rawResumeText}
             onChange={(e) => setRawResumeText(e.target.value)}
             placeholder="Cole aqui o texto do seu currículo..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            className="w-full rounded-md border border-[var(--border-strong)] px-3 py-2 text-sm text-zinc-900"
           />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm text-zinc-800">
           <input
             type="checkbox"
             checked={saveRawResume}
             onChange={(e) => setSaveRawResume(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            className="h-4 w-4 rounded border-zinc-400 accent-[var(--accent)]"
           />
-          Salvar CV bruto localmente (nunca enviado em nuvem)
+          Salvar currículo original localmente (nunca enviado para a nuvem)
         </label>
 
         <div className="flex items-center gap-3">
@@ -84,17 +83,17 @@ export function ResumeImportSection({ onResumeSaved }: ResumeImportSectionProps)
             type="button"
             onClick={handleGeneratePreview}
             disabled={mutation.isPending || !rawResumeText.trim()}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Eye className="h-4 w-4" />
             {mutation.isPending
-              ? "Processando redação..."
-              : "Gerar prévia com redação de PII"}
+              ? "Processando prévia..."
+              : "Gerar prévia sem dados pessoais"}
           </button>
         </div>
 
         {mutation.isError && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-900">
             {mutation.error instanceof ApiError
               ? mutation.error.detail
               : "Erro ao gerar prévia do currículo."}
@@ -102,25 +101,25 @@ export function ResumeImportSection({ onResumeSaved }: ResumeImportSectionProps)
         )}
 
         {result && (
-          <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div className="space-y-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
+            <div className="flex items-start gap-2.5 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
               <span>{result.disclaimer}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-slate-600">
-                Itens redatados:
+              <span className="text-xs font-medium text-zinc-700">
+                Itens ocultados:
               </span>
               {redactionEntries.length === 0 ? (
-                <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs text-slate-700">
+                <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-xs text-zinc-700">
                   nenhum padrão detectado
                 </span>
               ) : (
                 redactionEntries.map(([key, count]) => (
                   <span
                     key={key}
-                    className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800"
+                    className="rounded-md border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent)]"
                   >
                     {key}: {count}
                   </span>
@@ -131,16 +130,16 @@ export function ResumeImportSection({ onResumeSaved }: ResumeImportSectionProps)
             <div>
               <label
                 htmlFor="redacted-preview-input"
-                className="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase"
+                className="mb-1.5 block text-xs font-bold tracking-wide text-zinc-700 uppercase"
               >
-                Prévia pós-redação (editável)
+                Prévia revisável antes do envio
               </label>
               <textarea
                 id="redacted-preview-input"
                 rows={7}
                 value={previewText}
                 onChange={(e) => setPreviewText(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-zinc-900"
               />
             </div>
           </div>

@@ -8,6 +8,20 @@ interface FailedTasksBannerProps {
   onOpenFallbackText: (sourceUrl: string) => void;
 }
 
+const STATUS_LABELS: Record<string, string> = {
+  queued: "Na fila",
+  running: "Processando",
+  failed: "Falhou",
+  dead: "Encerrada com erro",
+};
+
+const TYPE_LABELS: Record<string, string> = {
+  url: "URL",
+  text: "Texto",
+  re_evaluate: "Reavaliação",
+  briefing_refresh: "Briefing",
+};
+
 export function FailedTasksBanner({
   onOpenFallbackText,
 }: FailedTasksBannerProps) {
@@ -29,14 +43,12 @@ export function FailedTasksBanner({
   if (tasks.length === 0) return null;
 
   return (
-    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-800">
-          Fila de Importações ({tasks.length})
+    <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-zinc-900">
+          Fila de tarefas ({tasks.length})
         </h2>
-        <span className="text-xs text-slate-500">
-          GET /tasks?status=failed,dead,running,queued
-        </span>
+        <span className="text-xs text-zinc-600">Atualização automática</span>
       </div>
 
       <div className="space-y-2">
@@ -47,35 +59,37 @@ export function FailedTasksBanner({
           return (
             <div
               key={task.id}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs ${
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs ${
                 isActive
-                  ? "border-indigo-200 bg-indigo-50/60 text-indigo-950"
-                  : "border-rose-200 bg-rose-50/60 text-rose-950"
+                  ? "border-[var(--border-subtle)] bg-[var(--accent-soft)] text-zinc-900"
+                  : "border-rose-300 bg-rose-50 text-rose-950"
               }`}
             >
               <div className="flex min-w-0 items-center gap-2">
                 {isActive ? (
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600" />
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--accent)]" />
                 ) : (
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-700" />
                 )}
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold uppercase">{task.status}</span>
-                    <span className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px]">
-                      {task.input_type}
+                    <span className="font-semibold">
+                      {STATUS_LABELS[task.status] ?? task.status}
                     </span>
-                    {task.error_code && (
-                      <span className="rounded bg-rose-100 px-1.5 py-0.5 font-mono text-[11px] text-rose-800">
-                        {task.error_code}
+                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-zinc-700">
+                      {TYPE_LABELS[task.input_type] ?? task.input_type}
+                    </span>
+                    {isBlocked && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-950">
+                        Site bloqueado / login
                       </span>
                     )}
-                    <span className="text-slate-500">
-                      tentativas: {task.attempts}/{task.max_attempts}
+                    <span className="text-zinc-600">
+                      tentativa {task.attempts}/{task.max_attempts}
                     </span>
                   </div>
                   {task.input_url && (
-                    <p className="truncate text-slate-600">{task.input_url}</p>
+                    <p className="truncate text-zinc-700">{task.input_url}</p>
                   )}
                 </div>
               </div>
@@ -85,7 +99,7 @@ export function FailedTasksBanner({
                   <button
                     type="button"
                     onClick={() => onOpenFallbackText(task.input_url ?? "")}
-                    className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700"
+                    className="inline-flex min-h-8 items-center gap-1 rounded-md bg-amber-800 px-2.5 py-1 font-semibold text-white hover:bg-amber-900"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     Colar texto
@@ -96,7 +110,7 @@ export function FailedTasksBanner({
                     type="button"
                     onClick={() => cancelMutation.mutate(task.id)}
                     disabled={cancelMutation.isPending}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100"
+                    className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-medium text-zinc-800 hover:bg-[var(--bg-subtle)]"
                   >
                     <XCircle className="h-3.5 w-3.5" />
                     Cancelar
