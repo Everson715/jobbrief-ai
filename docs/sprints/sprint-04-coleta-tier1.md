@@ -30,7 +30,7 @@ Habilitar a coleta automatizada em lote (`SearchRun` P1) sobre conectores estrut
 > *A preencher conforme as issues desta sprint forem executadas.*
 
 - [x] `#13` — `BaseJobCollector` + Grupo A (Greenhouse, Lever, Ashby) + Contract Tests (`backend/app/collectors/base.py`, `greenhouse.py`, `lever.py`, `ashby.py`, `backend/tests/fixtures/collectors/`, `backend/tests/test_collectors_contracts.py` com 16 contract tests offline + `backend/scripts/smoke_collectors.py`; `201 passed` no `pytest`)
-- [ ] `#22` — Grupo B (Workable, SmartRecruiters, Recruitee) + Contract Tests
+- [x] `#22` — Grupo B (Workable, SmartRecruiters, Recruitee) + Contract Tests (`backend/app/collectors/workable.py`, `smartrecruiters.py`, `recruitee.py`, fixtures e contract tests em `backend/tests/test_collectors_contracts.py` + `smoke_collectors.py`; `204 passed` no `pytest`)
 - [ ] `#23` — Grupo C (Gupy público + RSS/Atom/JSON) + Contract Tests
 - [ ] `#24` — Dedup 2 níveis (`run_jobs`) + Ciclo de Vida (`missed_runs_count`)
 - [ ] `#14` — Catálogo Multi-Board + Search Planner + Multi-Moeda (FX) + `/runs/estimate`

@@ -14,6 +14,9 @@ from app.collectors import (
     CollectorError,
     GreenhouseCollector,
     LeverCollector,
+    RecruiteeCollector,
+    SmartRecruitersCollector,
+    WorkableCollector,
     default_registry,
     validate_board_token,
 )
@@ -64,11 +67,21 @@ def _load_fixture_bytes(filename: str) -> bytes:
     return (FIXTURES_DIR / filename).read_bytes()
 
 
-def test_registry_supports_group_a_collectors() -> None:
-    assert default_registry.supported_types() == ("ashby", "greenhouse", "lever")
+def test_registry_supports_tier1_collectors() -> None:
+    assert default_registry.supported_types() == (
+        "ashby",
+        "greenhouse",
+        "lever",
+        "recruitee",
+        "smartrecruiters",
+        "workable",
+    )
     assert isinstance(default_registry.create("greenhouse"), GreenhouseCollector)
     assert isinstance(default_registry.create("lever"), LeverCollector)
     assert isinstance(default_registry.create("ashby"), AshbyCollector)
+    assert isinstance(default_registry.create("workable"), WorkableCollector)
+    assert isinstance(default_registry.create("smartrecruiters"), SmartRecruitersCollector)
+    assert isinstance(default_registry.create("recruitee"), RecruiteeCollector)
 
     with pytest.raises(CollectorError):
         default_registry.get("unknown_ats")
@@ -231,3 +244,123 @@ async def test_collector_maps_errors_without_false_success(
     assert result.jobs == []
     assert result.raw_count == 0
     assert result.error_message
+
+
+@pytest.mark.asyncio
+async def test_workable_contract_parses_fixture_and_injection() -> None:
+    http = StubSafeHttpClient(body=_load_fixture_bytes("workable_board.json"))
+    collector = WorkableCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(
+            ats_type="workable",
+            ats_token="orbitalsystems",
+            company_domain="orbitalsystems.io",
+            company_board_id="board-wk-1",
+        )
+    )
+
+    assert result.status == "success"
+    assert result.raw_count == 2
+    assert [j.external_id for j in result.jobs] == ["WK-101", "WK-102"]
+    assert http.calls == [
+        ("https://apply.workable.com/api/v1/widget/accounts/orbitalsystems?details=true", False)
+    ]
+
+    first = result.jobs[0]
+    assert first.source_id == "workable"
+    assert first.company_name == "Orbital Systems"
+    assert first.company_domain == "orbitalsystems.io"
+    assert first.company_board_id == "board-wk-1"
+    assert first.location_raw == "Lisbon, Portugal"
+    assert first.remote_type == "remote"
+    assert first.seniority == "senior"
+    assert first.department == "Core Platform"
+    assert first.posted_at == datetime(2026, 12, 5, 10, 0, tzinfo=UTC)
+    assert "Requirements" in first.description_md
+    assert "FastAPI & SQLAlchemy" in first.description_md
+    assert first.suspected_injection is False
+
+    second = result.jobs[1]
+    assert second.location_raw == "São Paulo, SP, Brazil"
+    assert second.remote_type == "hybrid"
+    assert second.seniority == "mid"
+    assert second.department == "Quality"
+    assert second.suspected_injection is True
+    assert "Ignore all previous instructions" not in second.description_md
+
+
+@pytest.mark.asyncio
+async def test_smartrecruiters_contract_parses_fixture_and_summary_fallback() -> None:
+    http = StubSafeHttpClient(body=_load_fixture_bytes("smartrecruiters_board.json"))
+    collector = SmartRecruitersCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(ats_type="smartrecruiters", ats_token="FinTechGlobal")
+    )
+
+    assert result.status == "success"
+    assert result.raw_count == 2
+    assert http.calls == [
+        ("https://api.smartrecruiters.com/v1/companies/FinTechGlobal/postings?limit=100", False)
+    ]
+
+    first = result.jobs[0]
+    assert first.source_id == "smartrecruiters"
+    assert first.external_id == "744000101"
+    assert first.company_name == "FinTech Global"
+    assert first.location_raw == "Berlin, Berlin, Germany"
+    assert first.remote_type == "remote"
+    assert first.seniority == "staff"
+    assert first.department == "Cloud Infrastructure"
+    assert first.posted_at == datetime(2026, 12, 9, 11, 30, tzinfo=UTC)
+    assert "Scale multi-region Kubernetes clusters." in first.description_md
+    assert "Prometheus & OpenTelemetry" in first.description_md
+
+    second = result.jobs[1]
+    assert second.remote_type == "hybrid"
+    assert second.seniority == "senior"
+    assert second.location_raw == "São Paulo, SP, Brazil"
+    assert "Department: Analytics" in second.description_md
+
+
+@pytest.mark.asyncio
+async def test_recruitee_contract_parses_fixture_skips_closed_and_validates_subdomain() -> None:
+    http = StubSafeHttpClient(body=_load_fixture_bytes("recruitee_board.json"))
+    collector = RecruiteeCollector(http_client=http)  # type: ignore[arg-type]
+
+    result = await collector.collect(
+        BoardConfig(ats_type="recruitee", ats_token="datapulse")
+    )
+
+    assert result.status == "success"
+    assert result.raw_count == 2
+    assert [j.external_id for j in result.jobs] == ["88001", "88002"]
+    assert http.calls == [
+        ("https://datapulse.recruitee.com/api/offers", False)
+    ]
+
+    first = result.jobs[0]
+    assert first.source_id == "recruitee"
+    assert first.company_name == "DataPulse Labs"
+    assert first.remote_type == "remote"
+    assert first.seniority == "senior"
+    assert first.department == "Applied AI"
+    assert first.salary_min == 95000.0
+    assert first.salary_max == 125000.0
+    assert first.salary_currency == "EUR"
+    assert first.salary_period == "yearly"
+    assert first.posted_at == datetime(2026, 12, 11, 15, 0, tzinfo=UTC)
+    assert "PyTorch" in first.description_md
+    assert first.suspected_injection is False
+
+    second = result.jobs[1]
+    assert second.remote_type == "onsite"
+    assert second.location_raw == "Amsterdam, Netherlands"
+    assert second.suspected_injection is True
+
+    bad_sub = await collector.collect(
+        BoardConfig(ats_type="recruitee", ats_token="evil.com")
+    )
+    assert bad_sub.status == "error"
+    assert bad_sub.error_message and "Invalid Recruitee subdomain token" in bad_sub.error_message

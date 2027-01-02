@@ -18,6 +18,9 @@ DEFAULT_SMOKE_BOARDS: tuple[tuple[str, str], ...] = (
     ("greenhouse", "stripe"),
     ("lever", "spotify"),
     ("ashby", "linear"),
+    ("workable", "workable"),
+    ("smartrecruiters", "SmartRecruiters"),
+    ("recruitee", "recruitee"),
 )
 
 

@@ -1,0 +1,69 @@
+{
+  "totalFound": 2,
+  "content": [
+    {
+      "id": "744000101",
+      "uuid": "sr-uuid-101",
+      "name": "Staff Site Reliability Engineer",
+      "refNumber": "SR-441",
+      "releasedDate": "2026-12-09T11:30:00.000Z",
+      "jobAdUrl": "https://jobs.smartrecruiters.com/FinTechGlobal/744000101-staff-sre",
+      "company": {
+        "name": "FinTech Global"
+      },
+      "department": {
+        "label": "Cloud Infrastructure"
+      },
+      "experienceLevel": {
+        "label": "Mid-Senior level"
+      },
+      "typeOfEmployment": {
+        "label": "Full-time"
+      },
+      "location": {
+        "city": "Berlin",
+        "region": "Berlin",
+        "country": "Germany",
+        "remote": true,
+        "hybrid": false
+      },
+      "jobAd": {
+        "sections": {
+          "jobDescription": {
+            "title": "Job Description",
+            "text": "<p>Scale multi-region Kubernetes clusters.</p>"
+          },
+          "qualifications": {
+            "title": "Qualifications",
+            "text": "<ul><li>Terraform</li><li>Prometheus &amp; OpenTelemetry</li></ul>"
+          }
+        }
+      }
+    },
+    {
+      "id": "744000102",
+      "name": "Product Analyst",
+      "releasedDate": "2026-12-10T08:00:00Z",
+      "company": {
+        "name": "FinTech Global"
+      },
+      "department": {
+        "label": "Analytics"
+      },
+      "experienceLevel": {
+        "label": "Senior"
+      },
+      "function": {
+        "label": "Data & Analytics"
+      },
+      "typeOfEmployment": {
+        "label": "Full-time"
+      },
+      "location": {
+        "fullLocation": "São Paulo, SP, Brazil",
+        "remote": false,
+        "hybrid": true
+      }
+    }
+  ]
+}
