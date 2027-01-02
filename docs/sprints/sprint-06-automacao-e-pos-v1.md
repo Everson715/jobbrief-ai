@@ -28,7 +28,7 @@ Fechar a operação recorrente do sistema (scheduler, painel de fontes e custos)
 > *A preencher conforme as issues desta sprint forem executadas.*
 
 - [x] `#17` — Scheduler + cancelamento de runs + telas `/sources` e `/runs` (`backend/app/services/scheduler.py`, `backend/app/api/v1/sources.py`, `runs.py`, `backend/tests/test_sources_runs_scheduler.py` e páginas `/sources` e `/runs` no `frontend/`)
-- [ ] `#18` — Conectores Tier 2 Opt-in (Playwright isolado + `context.route()`)
+- [x] `#18` — Conectores Tier 2 Opt-in (Playwright isolado + `context.route()`) (`backend/app/collectors/tier2_optin/` com `PlaywrightIsolatedFetcher`, `build_sanitized_browser_env`, `validate_browser_request_url`, `WellfoundCollector`, `IndeedCollector`, `GlassdoorCollector` e `backend/tests/test_tier2_optin.py`)
 - [ ] `#19` — Evoluções Pós-v1 (CV, Alertas Telegram/Discord, Prep de Entrevista)
 
 ### Decisões / Notas da Sprint
