@@ -32,7 +32,7 @@ Habilitar a coleta automatizada em lote (`SearchRun` P1) sobre conectores estrut
 - [x] `#13` — `BaseJobCollector` + Grupo A (Greenhouse, Lever, Ashby) + Contract Tests (`backend/app/collectors/base.py`, `greenhouse.py`, `lever.py`, `ashby.py`, `backend/tests/fixtures/collectors/`, `backend/tests/test_collectors_contracts.py` com 16 contract tests offline + `backend/scripts/smoke_collectors.py`; `201 passed` no `pytest`)
 - [x] `#22` — Grupo B (Workable, SmartRecruiters, Recruitee) + Contract Tests (`backend/app/collectors/workable.py`, `smartrecruiters.py`, `recruitee.py`, fixtures e contract tests em `backend/tests/test_collectors_contracts.py` + `smoke_collectors.py`; `204 passed` no `pytest`)
 - [x] `#23` — Grupo C (Gupy público + RSS/Atom/JSON) + Contract Tests (`backend/app/collectors/gupy.py`, `feed.py`, `fetch_payload` em `base.py`, fixtures Gupy/RSS/Atom/JSON Feed e contract tests em `backend/tests/test_collectors_contracts.py` + `smoke_collectors.py` com `--url`; `210 passed` no `pytest`)
-- [ ] `#24` — Dedup 2 níveis (`run_jobs`) + Ciclo de Vida (`missed_runs_count`)
+- [x] `#24` — Dedup 2 níveis (`run_jobs`) + Ciclo de Vida (`missed_runs_count`) (`backend/app/services/normalizer.py` e `backend/tests/test_dedup_lifecycle.py`; `214 passed` no `pytest`)
 - [ ] `#14` — Catálogo Multi-Board + Search Planner + Multi-Moeda (FX) + `/runs/estimate`
 
 ### Decisões / Notas da Sprint
