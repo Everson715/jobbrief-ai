@@ -5,12 +5,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Header, HTTPException, Request, status
+from fastapi import APIRouter, Body, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 
-from app.api.deps import AppEngine, DbSession
+from app.api.deps import AppEngine, AppSettings, DbSession
 from app.api.v1.sse import build_task_events_stream, parse_last_event_id
 from app.db.sqlite_queue import request_cancel_run
 from app.db.task_events import (
@@ -18,9 +18,39 @@ from app.db.task_events import (
     TERMINAL_EVENT_TYPE,
     append_task_event,
 )
-from app.models import SearchRun
+from app.models import CompanyBoard, SearchRun
+from app.services.catalog import load_ats_catalog
+from app.services.cost_estimator import (
+    RunCostEstimateRequest,
+    RunCostEstimateResponse,
+    estimate_run_cost,
+)
 
 router = APIRouter(prefix="/runs", tags=["runs"])
+
+
+@router.post("/estimate", response_model=RunCostEstimateResponse)
+async def estimate_run(
+    session: DbSession,
+    settings: AppSettings,
+    payload: Annotated[RunCostEstimateRequest | None, Body()] = None,
+) -> RunCostEstimateResponse:
+    req = payload or RunCostEstimateRequest()
+    stmt = select(func.count(CompanyBoard.id)).where(CompanyBoard.is_active.is_(True))
+    if req.board_ids:
+        stmt = stmt.where(CompanyBoard.id.in_(req.board_ids))
+    active_count = int((await session.execute(stmt)).scalar_one() or 0)
+
+    if active_count == 0 and req.include_catalog_boards and not req.board_ids:
+        active_count = len(load_ats_catalog().boards)
+
+    return estimate_run_cost(
+        settings,
+        active_boards_count=active_count,
+        max_jobs_to_evaluate=req.max_jobs_to_evaluate,
+        max_briefings=req.max_briefings,
+        estimated_jobs_per_board=req.estimated_jobs_per_board,
+    )
 
 
 class SearchRunCancelResponse(BaseModel):

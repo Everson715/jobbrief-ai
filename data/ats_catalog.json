@@ -1,0 +1,177 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-27",
+  "boards": [
+    {
+      "company_name": "Stripe",
+      "canonical_domain": "stripe.com",
+      "ats_type": "greenhouse",
+      "ats_token": "stripe",
+      "board_url": "https://boards.greenhouse.io/stripe",
+      "region": "global",
+      "tags": ["fintech", "payments", "backend"]
+    },
+    {
+      "company_name": "Datadog",
+      "canonical_domain": "datadoghq.com",
+      "ats_type": "greenhouse",
+      "ats_token": "datadog",
+      "board_url": "https://boards.greenhouse.io/datadog",
+      "region": "global",
+      "tags": ["observability", "cloud", "infrastructure"]
+    },
+    {
+      "company_name": "Figma",
+      "canonical_domain": "figma.com",
+      "ats_type": "greenhouse",
+      "ats_token": "figma",
+      "board_url": "https://boards.greenhouse.io/figma",
+      "region": "global",
+      "tags": ["design-tools", "frontend", "systems"]
+    },
+    {
+      "company_name": "Nubank",
+      "canonical_domain": "nubank.com.br",
+      "ats_type": "greenhouse",
+      "ats_token": "nubank",
+      "board_url": "https://boards.greenhouse.io/nubank",
+      "region": "br_latam",
+      "tags": ["fintech", "clojure", "scala", "brazil"]
+    },
+    {
+      "company_name": "QuintoAndar",
+      "canonical_domain": "quintoandar.com.br",
+      "ats_type": "greenhouse",
+      "ats_token": "quintoandar",
+      "board_url": "https://boards.greenhouse.io/quintoandar",
+      "region": "br_latam",
+      "tags": ["proptech", "brazil", "python", "data"]
+    },
+    {
+      "company_name": "Spotify",
+      "canonical_domain": "spotify.com",
+      "ats_type": "lever",
+      "ats_token": "spotify",
+      "board_url": "https://jobs.lever.co/spotify",
+      "region": "global",
+      "tags": ["media", "backend", "ml"]
+    },
+    {
+      "company_name": "Palantir",
+      "canonical_domain": "palantir.com",
+      "ats_type": "lever",
+      "ats_token": "palantir",
+      "board_url": "https://jobs.lever.co/palantir",
+      "region": "global",
+      "tags": ["data", "platform", "distributed-systems"]
+    },
+    {
+      "company_name": "Loft",
+      "canonical_domain": "loft.com.br",
+      "ats_type": "lever",
+      "ats_token": "loft",
+      "board_url": "https://jobs.lever.co/loft",
+      "region": "br_latam",
+      "tags": ["proptech", "brazil"]
+    },
+    {
+      "company_name": "Linear",
+      "canonical_domain": "linear.app",
+      "ats_type": "ashby",
+      "ats_token": "linear",
+      "board_url": "https://jobs.ashbyhq.com/linear",
+      "region": "global",
+      "tags": ["devtools", "typescript", "product"]
+    },
+    {
+      "company_name": "Ramp",
+      "canonical_domain": "ramp.com",
+      "ats_type": "ashby",
+      "ats_token": "ramp",
+      "board_url": "https://jobs.ashbyhq.com/ramp",
+      "region": "global",
+      "tags": ["fintech", "python", "ai"]
+    },
+    {
+      "company_name": "Workable",
+      "canonical_domain": "workable.com",
+      "ats_type": "workable",
+      "ats_token": "workable",
+      "board_url": "https://apply.workable.com/workable",
+      "region": "global",
+      "tags": ["saas", "hrtech"]
+    },
+    {
+      "company_name": "Pipefy",
+      "canonical_domain": "pipefy.com",
+      "ats_type": "workable",
+      "ats_token": "pipefy",
+      "board_url": "https://apply.workable.com/pipefy",
+      "region": "br_latam",
+      "tags": ["saas", "workflow", "brazil"]
+    },
+    {
+      "company_name": "Wise",
+      "canonical_domain": "wise.com",
+      "ats_type": "smartrecruiters",
+      "ats_token": "Wise",
+      "board_url": "https://jobs.smartrecruiters.com/Wise",
+      "region": "global",
+      "tags": ["fintech", "payments", "java"]
+    },
+    {
+      "company_name": "Visa",
+      "canonical_domain": "visa.com",
+      "ats_type": "smartrecruiters",
+      "ats_token": "Visa",
+      "board_url": "https://jobs.smartrecruiters.com/Visa",
+      "region": "global",
+      "tags": ["payments", "security"]
+    },
+    {
+      "company_name": "Recruitee",
+      "canonical_domain": "recruitee.com",
+      "ats_type": "recruitee",
+      "ats_token": "recruitee",
+      "board_url": "https://recruitee.recruitee.com",
+      "region": "global",
+      "tags": ["hrtech", "europe"]
+    },
+    {
+      "company_name": "Gupy",
+      "canonical_domain": "gupy.io",
+      "ats_type": "gupy",
+      "ats_token": "gupy",
+      "board_url": "https://gupy.gupy.io",
+      "region": "br_latam",
+      "tags": ["hrtech", "brazil", "latam"]
+    },
+    {
+      "company_name": "iFood",
+      "canonical_domain": "ifood.com.br",
+      "ats_type": "gupy",
+      "ats_token": "ifood",
+      "board_url": "https://ifood.gupy.io",
+      "region": "br_latam",
+      "tags": ["foodtech", "brazil", "backend", "data"]
+    },
+    {
+      "company_name": "Stone",
+      "canonical_domain": "stone.com.br",
+      "ats_type": "gupy",
+      "ats_token": "stone",
+      "board_url": "https://stone.gupy.io",
+      "region": "br_latam",
+      "tags": ["fintech", "payments", "brazil"]
+    },
+    {
+      "company_name": "We Work Remotely",
+      "canonical_domain": "weworkremotely.com",
+      "ats_type": "feed",
+      "ats_token": "weworkremotely-backend",
+      "board_url": "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss",
+      "region": "global",
+      "tags": ["remote", "rss", "backend"]
+    }
+  ]
+}

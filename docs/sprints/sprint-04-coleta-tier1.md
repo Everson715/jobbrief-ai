@@ -1,6 +1,6 @@
 # Sprint 4 — Coleta Tier 1, Catálogo Multi-Board & Integridade
 
-- **Status:** Em andamento
+- **Status:** Concluída
 - **Fases Cobertas:** Fase 2 (Coleta Tier 1 & Catálogo Multi-Board)
 - **Board:** [GitHub Project #9](https://github.com/users/Everson715/projects/9)
 
@@ -33,7 +33,7 @@ Habilitar a coleta automatizada em lote (`SearchRun` P1) sobre conectores estrut
 - [x] `#22` — Grupo B (Workable, SmartRecruiters, Recruitee) + Contract Tests (`backend/app/collectors/workable.py`, `smartrecruiters.py`, `recruitee.py`, fixtures e contract tests em `backend/tests/test_collectors_contracts.py` + `smoke_collectors.py`; `204 passed` no `pytest`)
 - [x] `#23` — Grupo C (Gupy público + RSS/Atom/JSON) + Contract Tests (`backend/app/collectors/gupy.py`, `feed.py`, `fetch_payload` em `base.py`, fixtures Gupy/RSS/Atom/JSON Feed e contract tests em `backend/tests/test_collectors_contracts.py` + `smoke_collectors.py` com `--url`; `210 passed` no `pytest`)
 - [x] `#24` — Dedup 2 níveis (`run_jobs`) + Ciclo de Vida (`missed_runs_count`) (`backend/app/services/normalizer.py` e `backend/tests/test_dedup_lifecycle.py`; `214 passed` no `pytest`)
-- [ ] `#14` — Catálogo Multi-Board + Search Planner + Multi-Moeda (FX) + `/runs/estimate`
+- [x] `#14` — Catálogo Multi-Board + Search Planner + Multi-Moeda (FX) + `/runs/estimate` (`data/ats_catalog.json`, `backend/app/services/catalog.py`, `salary.py`, `planner.py`, `cost_estimator.py`, `POST /api/v1/runs/estimate` e `backend/tests/test_catalog_planner_fx.py`; `219 passed` no `pytest`)
 
 ### Decisões / Notas da Sprint
 - *(registrar aqui boards adicionados ao catálogo, taxas de dedup observadas e ajustes de parsers)*
